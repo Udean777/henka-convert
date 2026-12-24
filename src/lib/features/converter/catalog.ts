@@ -317,6 +317,51 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
     },
   },
 
+  {
+    slug: "merge-pdf", category: "pdf", kind: "pdf", featured: "shortcut", icon: "file-text",
+    operation: "merge-pdf", operationConfig: { minFiles: 2, multiFile: true }, accept: FILE_ACCEPT.pdf,
+    acceptedSummary: { en: "Merge multiple PDF files", id: "Gabungkan beberapa file PDF" },
+    copy: {
+      en: { title: "Merge PDF", description: "Combine PDF files in your chosen order.", seoTitle: "Merge PDF — Local Browser Tool | Kovert", seoDescription: "Combine PDF files locally in your browser." },
+      id: { title: "Gabungkan PDF", description: "Gabungkan file PDF sesuai urutan pilihan Anda.", seoTitle: "Gabungkan PDF — Alat Lokal Browser | Kovert", seoDescription: "Gabungkan file PDF secara lokal di browser." },
+    },
+  },
+  {
+    slug: "split-pdf", category: "pdf", kind: "pdf", featured: "shortcut", icon: "file-text",
+    operation: "split-pdf", operationConfig: { minFiles: 1 }, accept: FILE_ACCEPT.pdf,
+    acceptedSummary: { en: "PDF files → page ranges", id: "File PDF → rentang halaman" },
+    copy: {
+      en: { title: "Split PDF", description: "Extract page ranges into separate PDF files.", seoTitle: "Split PDF — Local Browser Tool | Kovert", seoDescription: "Split PDF pages into separate files locally in your browser." },
+      id: { title: "Pisahkan PDF", description: "Ekstrak rentang halaman menjadi file PDF terpisah.", seoTitle: "Pisahkan PDF — Alat Lokal Browser | Kovert", seoDescription: "Pisahkan halaman PDF secara lokal di browser." },
+    },
+  },
+  {
+    slug: "rotate-pdf", category: "pdf", kind: "pdf", featured: "shortcut", icon: "file-text",
+    operation: "rotate-pdf", operationConfig: { minFiles: 1 }, accept: FILE_ACCEPT.pdf,
+    acceptedSummary: { en: "PDF files → rotate pages", id: "File PDF → putar halaman" },
+    copy: {
+      en: { title: "Rotate PDF", description: "Rotate all pages or selected pages in a PDF.", seoTitle: "Rotate PDF — Local Browser Tool | Kovert", seoDescription: "Rotate PDF pages locally in your browser." },
+      id: { title: "Putar PDF", description: "Putar semua atau halaman tertentu dalam PDF.", seoTitle: "Putar PDF — Alat Lokal Browser | Kovert", seoDescription: "Putar halaman PDF secara lokal di browser." },
+    },
+  },
+  {
+    slug: "mp4-to-mp3", category: "video", kind: "video", featured: "shortcut", icon: "film",
+    operation: "extract-audio", accept: FILE_ACCEPT.video,
+    acceptedSummary: { en: "Video files → MP3 audio", id: "File video → audio MP3" },
+    copy: {
+      en: { title: "MP4 to MP3", description: "Extract audio from a video as an MP3 file.", seoTitle: "MP4 to MP3 — Local Browser Tool | Kovert", seoDescription: "Extract MP3 audio from video locally in your browser." },
+      id: { title: "MP4 ke MP3", description: "Ekstrak audio dari video menjadi file MP3.", seoTitle: "MP4 ke MP3 — Alat Lokal Browser | Kovert", seoDescription: "Ekstrak audio MP3 dari video secara lokal di browser." },
+    },
+  },
+  {
+    slug: "video-to-gif", category: "video", kind: "video", featured: "shortcut", icon: "film",
+    operation: "video-to-gif", accept: FILE_ACCEPT.video,
+    acceptedSummary: { en: "Short video clips → GIF", id: "Klip video singkat → GIF" },
+    copy: {
+      en: { title: "Video to GIF", description: "Create a compact GIF from a short video clip.", seoTitle: "Video to GIF — Local Browser Tool | Kovert", seoDescription: "Convert a short video clip to GIF locally in your browser." },
+      id: { title: "Video ke GIF", description: "Buat GIF ringkas dari klip video singkat.", seoTitle: "Video ke GIF — Alat Lokal Browser | Kovert", seoDescription: "Konversi klip video singkat menjadi GIF secara lokal di browser." },
+    },
+  },
   // Popular Task Shortcuts
   {
     slug: "pdf-to-jpg",

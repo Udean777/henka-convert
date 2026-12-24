@@ -23,7 +23,14 @@ import {
 
 type MediaKind = "audio" | "video";
 type MediaFormat = AudioFormat | VideoFormat;
-type Request = { file: File; kind: MediaKind; target: MediaFormat };
+type MediaOperation = "convert" | "extract-audio" | "video-to-gif";
+type Request = {
+  file: File;
+  kind: MediaKind;
+  target: MediaFormat;
+  operation?: MediaOperation;
+  options?: { start: number; duration: number; width: number; fps: number };
+};
 type ErrorCode =
   | "audio-too-large"
   | "audio-too-long"
@@ -57,22 +64,29 @@ workerScope.onmessage = (event) => {
 
 async function loadFfmpegWasmUrl(): Promise<string> {
   const parts = await Promise.all(
-    [
-      "/ffmpeg/ffmpeg-core.wasm.part0",
-      "/ffmpeg/ffmpeg-core.wasm.part1",
-    ].map(async (url) => {
-      const response = await fetch(url);
-      if (!response.ok) {
-        throw new Error(`Failed to fetch ${url}: ${response.status}`);
-      }
-      return response.arrayBuffer();
-    }),
+    ["/ffmpeg/ffmpeg-core.wasm.part0", "/ffmpeg/ffmpeg-core.wasm.part1"].map(
+      async (url) => {
+        const response = await fetch(url);
+        if (!response.ok) {
+          throw new Error(`Failed to fetch ${url}: ${response.status}`);
+        }
+        return response.arrayBuffer();
+      },
+    ),
   );
   return URL.createObjectURL(new Blob(parts, { type: "application/wasm" }));
 }
 
-async function convert({ file, kind, target }: Request) {
+async function convert({
+  file,
+  kind,
+  target,
+  operation = "convert",
+  options,
+}: Request) {
   const ffmpeg = new FFmpeg();
+  const ffmpegLog: string[] = [];
+  ffmpeg.on("log", ({ message }) => ffmpegLog.push(message));
   let wasmBlobUrl: string | undefined;
   try {
     assertInputSize(file, kind);
@@ -80,7 +94,12 @@ async function convert({ file, kind, target }: Request) {
       kind === "audio"
         ? getAudioFormatFromFilename(file.name)
         : getVideoFormatFromFilename(file.name);
-    if (!sourceFormat) throw mediaError("input-unsupported");
+    if (!sourceFormat)
+      throw mediaError(
+        "input-unsupported",
+        kind,
+        "source format not recognized",
+      );
 
     workerScope.postMessage({
       type: "progress",
@@ -95,25 +114,39 @@ async function convert({ file, kind, target }: Request) {
       stage: "converting" satisfies ConversionStage,
     });
     const sourcePath = `/input${extensionFromName(file.name)}`;
-    const outputPath = `/output${getOutputExtension(target)}`;
+    const outputPath =
+      operation === "extract-audio"
+        ? "/output.mp3"
+        : operation === "video-to-gif"
+          ? "/output.gif"
+          : `/output${getOutputExtension(target)}`;
     await ffmpeg.writeFile(
       sourcePath,
       new Uint8Array(await file.arrayBuffer()),
     );
 
-    const probe = await probeInput(ffmpeg, sourcePath);
+    const probe = await probeInput(ffmpeg, sourcePath, kind, ffmpegLog);
     const duration = Number(probe.format?.duration);
     if (!Number.isFinite(duration) || duration <= 0) {
       throw mediaError("duration-unavailable", kind);
     }
     if (duration > maxDuration(kind)) throw mediaError("too-long", kind);
+    if (operation === "video-to-gif" && duration > 30)
+      throw mediaError("too-long", kind);
 
     const streams = probe.streams ?? [];
     const videoStream = streams.find((stream) => stream.codec_type === "video");
     const audioStream = streams.find((stream) => stream.codec_type === "audio");
-    if (kind === "audio" && !audioStream) throw mediaError("input-unsupported");
+    if ((kind === "audio" || operation === "extract-audio") && !audioStream) {
+      throw mediaError("input-unsupported", kind, "input has no audio stream");
+    }
     if (kind === "video") {
-      if (!videoStream) throw mediaError("input-unsupported");
+      if (!videoStream)
+        throw mediaError(
+          "input-unsupported",
+          kind,
+          "input has no video stream",
+        );
       assertVideoInputDimensions(
         videoStream.width ?? 0,
         videoStream.height ?? 0,
@@ -136,7 +169,15 @@ async function convert({ file, kind, target }: Request) {
     });
 
     const exitCode = await ffmpeg.exec(
-      getCommand(kind, target, sourcePath, outputPath, Boolean(audioStream)),
+      getCommand(
+        kind,
+        target,
+        sourcePath,
+        outputPath,
+        Boolean(audioStream),
+        operation,
+        options,
+      ),
       300_000,
     );
     ffmpeg.off("progress", progressListener);
@@ -166,31 +207,40 @@ async function convert({ file, kind, target }: Request) {
   }
 }
 
-async function probeInput(ffmpeg: FFmpeg, sourcePath: string): Promise<Probe> {
-  const probePath = "/probe.json";
-  const exitCode = await ffmpeg.ffprobe(
-    [
-      "-v",
-      "error",
-      "-show_entries",
-      "format=duration:stream=codec_type,width,height",
-      "-of",
-      "json",
-      sourcePath,
-      "-o",
-      probePath,
-    ],
-    30_000,
-  );
-  if (exitCode !== 0) throw mediaError("input-unsupported");
-  try {
-    const result = await ffmpeg.readFile(probePath);
-    const json =
-      typeof result === "string" ? result : new TextDecoder().decode(result);
-    return JSON.parse(json) as Probe;
-  } catch {
-    throw mediaError("input-unsupported");
+async function probeInput(
+  ffmpeg: FFmpeg,
+  sourcePath: string,
+  kind: MediaKind,
+  ffmpegLog: string[],
+): Promise<Probe> {
+  const start = ffmpegLog.length;
+  await ffmpeg.exec(["-hide_banner", "-i", sourcePath], 10_000);
+  const metadata = ffmpegLog.slice(start).join("\n");
+  const duration = /Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)/i.exec(metadata);
+  if (!duration) {
+    throw mediaError(
+      "input-unsupported",
+      kind,
+      `FFmpeg could not read media metadata: ${metadata.slice(-500)}`,
+    );
   }
+
+  const seconds =
+    Number(duration[1]) * 3600 + Number(duration[2]) * 60 + Number(duration[3]);
+  const streams: NonNullable<Probe["streams"]> = [];
+  for (const line of metadata.split("\n")) {
+    if (/Stream #.*:\s*Video:/i.test(line)) {
+      const dimensions = /(?:^|\s)(\d{2,5})x(\d{2,5})(?:\s|,|$)/.exec(line);
+      streams.push({
+        codec_type: "video",
+        width: dimensions ? Number(dimensions[1]) : undefined,
+        height: dimensions ? Number(dimensions[2]) : undefined,
+      });
+    } else if (/Stream #.*:\s*Audio:/i.test(line)) {
+      streams.push({ codec_type: "audio" });
+    }
+  }
+  return { format: { duration: String(seconds) }, streams };
 }
 
 function getCommand(
@@ -199,6 +249,8 @@ function getCommand(
   input: string,
   output: string,
   hasAudio: boolean,
+  operation: MediaOperation,
+  options?: { start: number; duration: number; width: number; fps: number },
 ): string[] {
   if (kind === "audio") {
     return [
@@ -214,6 +266,44 @@ function getCommand(
       ...getAudioOutputArguments(target as AudioFormat),
       "-fs",
       String(MAX_AUDIO_OUTPUT_BYTES),
+      output,
+    ];
+  }
+  if (operation === "extract-audio") {
+    if (!hasAudio) throw mediaError("input-unsupported");
+    return [
+      "-i",
+      input,
+      "-map",
+      "0:a:0",
+      "-vn",
+      "-b:a",
+      "192k",
+      "-fs",
+      String(MAX_AUDIO_OUTPUT_BYTES),
+      output,
+    ];
+  }
+  if (operation === "video-to-gif") {
+    const start = Math.max(0, options?.start ?? 0);
+    const duration = Math.min(30, Math.max(1, options?.duration ?? 30));
+    const width = Math.min(640, Math.max(320, options?.width ?? 480));
+    const fps = Math.min(15, Math.max(5, options?.fps ?? 12));
+    return [
+      "-ss",
+      String(start),
+      "-i",
+      input,
+      "-map",
+      "0:v:0",
+      "-t",
+      String(duration),
+      "-vf",
+      `fps=${fps},scale=${width}:-1:flags=lanczos,split[s0][s1];[s0]palettegen=max_colors=128[p];[s1][p]paletteuse`,
+      "-loop",
+      "0",
+      "-fs",
+      String(32 * 1024 * 1024),
       output,
     ];
   }
@@ -281,6 +371,7 @@ function mediaError(
     | "resolution-too-large"
     | "conversion-failed",
   kind: MediaKind = "audio",
+  detail?: string,
 ): Error & { code: ErrorCode } {
   const codes = {
     audio: {
@@ -303,7 +394,7 @@ function mediaError(
     },
   } as const;
   const scopedCode = codes[kind][code];
-  return Object.assign(new Error(scopedCode), { code: scopedCode });
+  return Object.assign(new Error(detail ?? scopedCode), { code: scopedCode });
 }
 
 function isErrorCode(error: unknown): error is Error & { code: ErrorCode } {

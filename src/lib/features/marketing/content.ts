@@ -139,11 +139,11 @@ export const marketingCopy = {
           icon: "pdf",
           title: "PDF",
           description:
-            "Turn PDF pages into separate image files or extract text when it can be selected. Scanned pages need OCR, which is not included.",
+            "Merge, split, or rotate PDFs, export pages as images, or extract selectable text. Scanned pages need OCR, which is not included.",
           input:
-            "PDF (page export or text extraction); image-to-PDF is in Images",
+            "PDF (merge, split, rotate, page export, or text extraction); image-to-PDF is in Images",
           output:
-            "PNG, JPEG, WebP, AVIF, HEIC, BMP, TIFF, GIF, ICO, JPEG XL, selectable text",
+            "PDF, ZIP (multiple split files), PNG, JPEG, WebP, AVIF, HEIC, BMP, TIFF, GIF, ICO, JPEG XL, selectable text",
         },
         {
           eyebrow: "03 / DOCUMENT",
@@ -177,9 +177,9 @@ export const marketingCopy = {
           icon: "video",
           title: "Video",
           description:
-            "Clips up to 20 MB and 60 seconds. Large videos are resized automatically to fit device limits.",
+            "Convert clips up to 20 MB and 60 seconds, including video to MP3 or GIF. Large videos are resized automatically to fit device limits.",
           input: "MP4, MOV, WebM, MKV, AVI, M4V, 3GP, MPEG, TS",
-          output: "MP4, MOV, WebM, MKV, AVI, M4V, 3GP, MPEG, TS",
+          output: "MP4, MOV, WebM, MKV, AVI, M4V, 3GP, MPEG, TS, MP3, GIF",
         },
       ],
       action: "Choose a format and convert",
@@ -439,11 +439,11 @@ export const marketingCopy = {
           icon: "pdf",
           title: "PDF",
           description:
-            "Ubah halaman PDF menjadi file gambar atau ambil teks jika teksnya bisa dipilih. Halaman hasil pindai memerlukan OCR yang belum tersedia.",
+            "Gabungkan, pisahkan, atau putar PDF, ekspor halaman sebagai gambar, atau ambil teks yang dapat dipilih. Halaman hasil pindai memerlukan OCR yang belum tersedia.",
           input:
-            "PDF (ekspor halaman atau ambil teks); gambar ke PDF ada di menu Gambar",
+            "PDF (gabung, pisah, putar, ekspor halaman, atau ambil teks); gambar ke PDF ada di menu Gambar",
           output:
-            "PNG, JPEG, WebP, AVIF, HEIC, BMP, TIFF, GIF, ICO, JPEG XL, teks yang dapat dipilih",
+            "PDF, ZIP (beberapa file hasil pisah), PNG, JPEG, WebP, AVIF, HEIC, BMP, TIFF, GIF, ICO, JPEG XL, teks yang dapat dipilih",
         },
         {
           eyebrow: "03 / DOKUMEN",
@@ -477,9 +477,9 @@ export const marketingCopy = {
           icon: "video",
           title: "Video",
           description:
-            "Klip maksimal 20 MB dan 60 detik. Video besar akan diperkecil otomatis agar sesuai batas perangkat.",
+            "Konversi klip maksimal 20 MB dan 60 detik, termasuk video ke MP3 atau GIF. Video besar akan diperkecil otomatis agar sesuai batas perangkat.",
           input: "MP4, MOV, WebM, MKV, AVI, M4V, 3GP, MPEG, TS",
-          output: "MP4, MOV, WebM, MKV, AVI, M4V, 3GP, MPEG, TS",
+          output: "MP4, MOV, WebM, MKV, AVI, M4V, 3GP, MPEG, TS, MP3, GIF",
         },
       ],
       action: "Pilih format dan mulai konversi",

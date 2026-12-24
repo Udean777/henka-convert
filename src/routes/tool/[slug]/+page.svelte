@@ -2,6 +2,8 @@
   import { getContext } from "svelte";
   import SeoHead from "$lib/components/SeoHead.svelte";
   import ConverterWorkspace from "$lib/features/converter/ui/ConverterWorkspace.svelte";
+  import PdfOperationWorkspace from "$lib/features/converter/ui/PdfOperationWorkspace.svelte";
+  import MediaShortcutWorkspace from "$lib/features/converter/ui/MediaShortcutWorkspace.svelte";
   import { TOOL_CATEGORY_MAP } from "$lib/features/converter/catalog";
   import { messages } from "$lib/i18n/messages";
   import {
@@ -29,6 +31,11 @@
 
 <main class="flex flex-1 flex-col">
   {#key tool.slug}
+    {#if tool.operation === "extract-audio" || tool.operation === "video-to-gif"}
+      <MediaShortcutWorkspace operation={tool.operation} title={copy.title} />
+    {:else if tool.operation === "merge-pdf" || tool.operation === "split-pdf" || tool.operation === "rotate-pdf"}
+      <PdfOperationWorkspace operation={tool.operation} title={copy.title} />
+    {:else}
     <ConverterWorkspace
       initialKind={tool.kind}
       defaultTarget={tool.defaultTarget}
@@ -43,5 +50,6 @@
         backLabel: text.backToAllTools,
       }}
     />
+    {/if}
   {/key}
 </main>
