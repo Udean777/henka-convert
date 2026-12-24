@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getContext } from "svelte";
+  import { Info } from "@lucide/svelte";
   import SeoHead from "$lib/components/SeoHead.svelte";
   import PageIntro from "$lib/features/marketing/ui/PageIntro.svelte";
   import InfoCards from "$lib/features/marketing/ui/InfoCards.svelte";
@@ -20,27 +21,29 @@
   language={preferences.language}
 />
 
-<main
-  class="page-main mx-auto w-full max-w-[1240px] flex-1 pb-[clamp(3rem,8vw,7rem)]"
->
+<main class="mx-auto w-full max-w-4xl flex-1 px-4 pb-16 sm:px-6 sm:pb-20">
   <PageIntro
     eyebrow={text.eyebrow}
     title={text.title}
     description={text.description}
   />
+
   <InfoCards cards={text.points} />
+
   <aside
-    class="mt-10 grid grid-cols-[auto_1fr] items-start gap-[1.1rem] border-t border-rule pt-6"
+    class="mt-8 flex items-start gap-4 rounded-xl border border-border bg-surface p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] sm:p-6"
   >
     <span
-      class="grid size-[2.2rem] place-items-center bg-riso-pink font-display text-[1.35rem] font-extrabold text-[#201e1e]"
-      aria-hidden="true">!</span
+      class="grid size-10 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary-hover"
+      aria-hidden="true"
     >
+      <Info size={20} />
+    </span>
     <div>
-      <h2 class="m-0 font-display text-[1.45rem] tracking-[-0.04em]">
+      <h2 class="m-0 text-base font-bold text-text-primary sm:text-lg">
         {text.noteTitle}
       </h2>
-      <p class="mt-[0.6rem] max-w-[58rem] leading-[1.7] text-ink-muted">
+      <p class="mt-2 mb-0 text-sm leading-relaxed text-text-muted sm:text-base">
         {text.noteDescription}
       </p>
     </div>

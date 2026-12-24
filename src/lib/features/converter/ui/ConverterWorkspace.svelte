@@ -1,189 +1,216 @@
 <script lang="ts">
-  import { getContext } from "svelte";
+  import { getContext, onDestroy } from "svelte";
+  import { AlertCircle } from "@lucide/svelte";
   import FileDropzone from "./FileDropzone.svelte";
+  import ConversionJobList from "./ConversionJobList.svelte";
+  import ConversionOptions from "./ConversionOptions.svelte";
+  import ConversionComplete from "./ConversionComplete.svelte";
   import {
     PREFERENCES_CONTEXT,
     type Preferences,
   } from "$lib/features/preferences/preferences-context";
   import { messages } from "$lib/i18n/messages";
-  import ConversionJobList from "./ConversionJobList.svelte";
-  import ConversionOptions from "./ConversionOptions.svelte";
-  import { DOCUMENT_FORMAT_OPTIONS } from "../documents/formats";
-  import { PDF_OUTPUT_FORMATS } from "../pdf/formats";
-  import { IMAGE_OUTPUT_FORMATS } from "../image/formats";
-  import { VIDEO_FORMAT_OPTIONS } from "../video/formats";
-  import { AUDIO_FORMAT_OPTIONS } from "../audio/formats";
-  import { DATA_FORMAT_OPTIONS } from "../data/formats";
   import { downloadBlob, downloadOutputs } from "../shared/download";
-  import type { ConverterKind, FileJob } from "../shared/types";
+  import type {
+    ConversionOutput,
+    ConverterKind,
+    FileJob,
+  } from "../shared/types";
+  import type { ToolIconId } from "../catalog";
   import { createConverterWorkspace } from "../application/workspace.svelte";
+
+  let {
+    initialKind,
+    defaultTarget,
+    accept,
+    acceptedSummary,
+    toolHeader,
+  }: {
+    initialKind?: ConverterKind;
+    defaultTarget?: string;
+    accept?: string;
+    acceptedSummary?: string;
+    toolHeader?: {
+      title: string;
+      description: string;
+      categoryLabel: string;
+      categoryBadgeClass: string;
+      icon: ToolIconId;
+      backLabel: string;
+    };
+  } = $props();
 
   const preferences = getContext<Preferences>(PREFERENCES_CONTEXT);
   const workspace = createConverterWorkspace(
     () => messages[preferences.language],
     () => preferences.language,
+    () => ({
+      kind: initialKind,
+      defaultTarget,
+    }),
   );
-  const state = workspace.state;
+  const workspaceState = workspace.state;
   const text = $derived(messages[preferences.language]);
-  const kinds: ConverterKind[] = [
-    "image",
-    "pdf",
-    "docx",
-    "video",
-    "audio",
-    "data",
-  ];
-  const currentJobs = $derived(workspace.currentJobs());
   const finishedOutputs = $derived(workspace.finishedOutputs());
   const busy = $derived(workspace.busy());
-  const hasSvgInput = $derived(
-    currentJobs.some(
-      (job) =>
-        /\.svg$/i.test(job.file.name) || job.file.type === "image/svg+xml",
-    ),
-  );
-  const hasTiffInput = $derived(
-    currentJobs.some((job) => /\.tiff?$/i.test(job.file.name)),
-  );
-  const formats = $derived.by(() => {
-    if (state.kind === "image") {
-      return IMAGE_OUTPUT_FORMATS;
-    }
-    if (state.kind === "pdf") return PDF_OUTPUT_FORMATS;
-    if (state.kind === "docx") return DOCUMENT_FORMAT_OPTIONS;
-    if (state.kind === "video") return VIDEO_FORMAT_OPTIONS;
-    if (state.kind === "audio") return AUDIO_FORMAT_OPTIONS;
-    return DATA_FORMAT_OPTIONS;
+  const stage = $derived(workspace.stage());
+
+  let dragDepth = $state(0);
+  const dragging = $derived(dragDepth > 0);
+
+  onDestroy(() => {
+    workspace.destroy();
   });
+
   const canConvert = $derived(
-    !currentJobs.some(
+    !workspaceState.jobs.some(
       (job) =>
         job.worksheetNamesLoading ||
         (job.worksheetNames !== undefined &&
           job.worksheetNames.length > 1 &&
           !job.selectedWorksheet),
     ) &&
-      currentJobs.some(
+      workspaceState.jobs.some(
         (job) => job.status === "ready" || job.status === "error",
       ),
   );
 
-  function labelsForDropzone() {
-    return {
-      drop: text.dropFiles,
-      choose: text.chooseFiles,
-      formats:
-        state.kind === "image"
-          ? text.imageTypes
-          : state.kind === "pdf"
-            ? text.pdfTypes
-            : state.kind === "docx"
-              ? text.docxTypes
-              : state.kind === "video"
-                ? text.videoTypes
-                : state.kind === "audio"
-                  ? text.audioTypes
-                  : text.dataTypes,
-    };
-  }
-
-  function statusLabel(status: FileJob["status"]) {
-    if (status === "ready") return text.ready;
-    if (status === "converting") return text.converting;
-    if (status === "done") return text.complete;
+  function statusLabel(job: FileJob) {
+    if (job.status === "ready") return text.ready;
+    if (job.status === "converting") {
+      return job.stage === "preparing" ? text.preparingEngine : text.converting;
+    }
+    if (job.status === "done") return text.complete;
     return text.failed;
   }
 
   function downloadAll() {
     if (!finishedOutputs.length) return;
     workspace.setDownloadError("");
-    void downloadOutputs(
-      finishedOutputs,
-      `henka-${state.kind}-converted.zip`,
-    ).catch(() => workspace.setDownloadError(text.errorPrefix));
+    void downloadOutputs(finishedOutputs, "henka-converted.zip").catch(() =>
+      workspace.setDownloadError(text.errorPrefix),
+    );
   }
 
-  function handleDownload(output: (typeof finishedOutputs)[number]) {
+  function handleDownload(output: ConversionOutput) {
     downloadBlob(output.blob, output.name);
+  }
+
+  function handleDragEnter(event: DragEvent) {
+    if (busy || stage === "complete") return;
+    if (!event.dataTransfer?.types.includes("Files")) return;
+    event.preventDefault();
+    dragDepth += 1;
+  }
+
+  function handleDragOver(event: DragEvent) {
+    if (busy || stage === "complete") return;
+    event.preventDefault();
+  }
+
+  function handleDragLeave() {
+    if (dragDepth > 0) dragDepth -= 1;
+  }
+
+  function handleDrop(event: DragEvent) {
+    event.preventDefault();
+    dragDepth = 0;
+    if (busy || stage === "complete") return;
+    const files = event.dataTransfer?.files;
+    if (files?.length) workspace.addFiles(Array.from(files));
   }
 </script>
 
-<section class="w-full text-left text-ink" aria-label={text.fileConverter}>
-  <div
-    class="mb-4 flex flex-wrap gap-[0.35rem] border-b border-rule pb-[0.7rem] max-[520px]:grid max-[520px]:grid-cols-3"
-    role="group"
-    aria-label={text.conversionType}
-  >
-    {#each kinds as item (item)}
-      <button
-        type="button"
-        aria-pressed={state.kind === item}
-        disabled={busy}
-        class="min-h-[2.6rem] border px-[0.85rem] py-[0.65rem] text-[0.87rem] font-bold transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-55 max-[520px]:px-[0.35rem] max-[520px]:text-[0.78rem] {state.kind ===
-        item
-          ? 'relative z-10 -translate-y-px border-riso-blue bg-riso-blue text-accent-foreground shadow-[3px_3px_0_var(--riso-pink)]'
-          : 'border-rule bg-surface text-ink-muted hover:border-riso-pink hover:bg-riso-blue-soft hover:text-ink'}"
-        onclick={() => workspace.selectKind(item)}
-      >
-        {item === "image"
-          ? text.featureImage
-          : item === "pdf"
-            ? text.featurePdf
-            : item === "docx"
-              ? text.featureDocx
-              : item === "video"
-                ? text.featureVideo
-                : item === "audio"
-                  ? text.featureAudio
-                  : text.featureData}
-      </button>
-    {/each}
-  </div>
-
-  <FileDropzone
-    kind={state.kind}
-    disabled={busy}
-    labels={labelsForDropzone()}
-    onFiles={workspace.addFiles}
-  />
-
-  <ConversionOptions
-    kind={state.kind}
-    target={state.target}
-    {formats}
-    quality={state.quality}
-    svgOutputWidth={state.svgOutputWidth}
-    {hasSvgInput}
-    {hasTiffInput}
-    {busy}
-    {text}
-    onTargetChange={workspace.selectTarget}
-    onQualityChange={workspace.setQuality}
-    onSvgOutputWidthChange={workspace.setSvgOutputWidth}
-  />
-
-  {#if state.invalidFiles}
-    <p
-      class="mt-4 border border-danger px-4 py-3 text-[0.85rem] text-danger"
-      role="status"
+<section
+  class="relative flex w-full flex-1 flex-col text-left text-text-primary"
+  aria-label={toolHeader?.title ?? text.fileConverter}
+  ondragenter={handleDragEnter}
+  ondragover={handleDragOver}
+  ondragleave={handleDragLeave}
+  ondrop={handleDrop}
+>
+  {#if dragging && stage === "workspace"}
+    <div
+      class="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-primary/10 backdrop-blur-[1px]"
+      aria-hidden="true"
     >
-      {text.invalidFiles}
-    </p>
+      <div
+        class="rounded-2xl border-2 border-dashed border-primary bg-surface px-8 py-6 text-base font-bold text-primary-hover shadow-lg"
+      >
+        {text.addMoreFiles}
+      </div>
+    </div>
   {/if}
 
-  <ConversionJobList
-    jobs={currentJobs}
-    finishedOutputCount={finishedOutputs.length}
-    {busy}
-    {canConvert}
-    downloadError={state.downloadError}
-    {text}
-    {statusLabel}
-    onConvert={workspace.convertAll}
-    onDownloadAll={downloadAll}
-    onClear={workspace.clearCurrentJobs}
-    onRemove={workspace.removeJob}
-    onSelectWorksheet={workspace.selectWorksheet}
-    onDownload={handleDownload}
-  />
+  {#if stage === "upload"}
+    <FileDropzone
+      disabled={busy}
+      {accept}
+      {dragging}
+      {toolHeader}
+      labels={{
+        choose: text.selectFiles,
+        orDrop: text.orDropAnywhere,
+        formats: acceptedSummary ?? text.supportedSummary,
+        region: text.dropFiles,
+        localBadge: text.localBadge,
+      }}
+      onFiles={workspace.addFiles}
+    />
+  {:else if stage === "complete"}
+    <ConversionComplete
+      jobs={workspaceState.jobs}
+      outputs={finishedOutputs}
+      downloadError={workspaceState.downloadError}
+      {text}
+      onDownloadSingle={handleDownload}
+      onDownloadAllZip={downloadAll}
+      onBackToWorkspace={workspace.backToWorkspace}
+      onConvertMore={workspace.resetToUpload}
+    />
+  {:else}
+    <div class="flex flex-1 flex-col lg:flex-row">
+      <ConversionJobList
+        jobs={workspaceState.jobs}
+        title={toolHeader?.title}
+        {accept}
+        {busy}
+        {text}
+        {statusLabel}
+        onAddFiles={workspace.addFiles}
+        onTargetChange={workspace.setJobTarget}
+        onKindChange={workspace.setJobKind}
+        onClear={workspace.clearJobs}
+        onRemove={workspace.removeJob}
+        onSelectWorksheet={workspace.selectWorksheet}
+      />
+
+      <ConversionOptions
+        jobs={workspaceState.jobs}
+        finishedOutputCount={finishedOutputs.length}
+        quality={workspaceState.quality}
+        svgOutputWidth={workspaceState.svgOutputWidth}
+        {busy}
+        {canConvert}
+        {text}
+        onBatchTargetChange={workspace.setTargetForKind}
+        onQualityChange={workspace.setQuality}
+        onSvgOutputWidthChange={workspace.setSvgOutputWidth}
+        onConvert={workspace.convertAll}
+        onViewDownloads={workspace.viewComplete}
+      />
+    </div>
+  {/if}
+
+  {#if workspaceState.invalidFiles}
+    <div class="mx-auto mb-6 w-full max-w-xl px-4">
+      <p
+        class="m-0 flex items-center gap-2 rounded-xl border border-danger/30 bg-danger-soft px-4 py-3 text-xs font-medium text-danger"
+        role="status"
+      >
+        <AlertCircle size={15} class="shrink-0" aria-hidden="true" />
+        <span>{text.invalidFiles}</span>
+      </p>
+    </div>
+  {/if}
 </section>

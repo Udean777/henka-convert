@@ -59,6 +59,40 @@ const extensions: Record<ConverterKind, string[]> = {
   data: [".csv", ".tsv", ".json", ".xlsx", ".xls", ".ods", ".html", ".htm"],
 };
 
+export const ALL_FILE_ACCEPT = Array.from(
+  new Set(
+    Object.values(FILE_ACCEPT)
+      .flatMap((value) => value.split(","))
+      .map((item) => item.trim())
+      .filter(Boolean),
+  ),
+).join(",");
+
+const detectionOrder: ConverterKind[] = [
+  "pdf",
+  "image",
+  "docx",
+  "data",
+  "audio",
+  "video",
+];
+
+export function detectFileKinds(file: File): ConverterKind[] {
+  const name = file.name.toLowerCase();
+  return detectionOrder.filter((kind) =>
+    extensions[kind].some((extension) => name.endsWith(extension)),
+  );
+}
+
+export function detectFileKind(file: File): ConverterKind | null {
+  return detectFileKinds(file)[0] ?? null;
+}
+
+export function getFileExtensionLabel(filename: string): string {
+  const match = /\.([^.]+)$/.exec(filename);
+  return match ? match[1].toUpperCase() : "FILE";
+}
+
 export function isSupportedFile(file: File, kind: ConverterKind): boolean {
   const name = file.name.toLowerCase();
   return extensions[kind].some((extension) => name.endsWith(extension));

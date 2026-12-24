@@ -22,7 +22,11 @@ import { DATA_FORMATS } from "../data/formats";
 import { IMAGE_OUTPUT_FORMATS } from "../image/formats";
 import { PDF_IMAGE_FORMATS } from "../pdf/types";
 import { PdfConversionError } from "../pdf/errors";
-import type { ConversionOutput, FileJob } from "../shared/types";
+import type {
+  ConversionOutput,
+  ConversionStage,
+  FileJob,
+} from "../shared/types";
 import { VideoConversionError } from "../video/errors";
 import { AudioConversionError } from "../audio/errors";
 
@@ -46,7 +50,7 @@ interface ConversionOptions {
 export async function runConversion(
   job: FileJob,
   options: ConversionOptions,
-  onProgress: (progress: number) => void,
+  onProgress: (progress: number, stage?: ConversionStage) => void,
 ): Promise<ConversionOutput[]> {
   if (job.kind === "image") {
     if (options.target === "application/pdf") {

@@ -15,6 +15,7 @@ import {
   MAX_VIDEO_INPUT_PIXELS,
   MAX_VIDEO_OUTPUT_BYTES,
 } from "../shared/limits";
+import type { ConversionStage } from "../shared/types";
 import {
   getAudioOutputArguments,
   getOutputExtension,
@@ -65,8 +66,17 @@ async function convert({ file, kind, target }: Request) {
         : getVideoFormatFromFilename(file.name);
     if (!sourceFormat) throw mediaError("input-unsupported");
 
-    workerScope.postMessage({ type: "progress", progress: 2 });
+    workerScope.postMessage({
+      type: "progress",
+      progress: 2,
+      stage: "preparing" satisfies ConversionStage,
+    });
     await ffmpeg.load({ coreURL: coreUrl, wasmURL: wasmUrl });
+    workerScope.postMessage({
+      type: "progress",
+      progress: 3,
+      stage: "converting" satisfies ConversionStage,
+    });
     const sourcePath = `/input${extensionFromName(file.name)}`;
     const outputPath = `/output${getOutputExtension(target)}`;
     await ffmpeg.writeFile(
@@ -98,10 +108,15 @@ async function convert({ file, kind, target }: Request) {
       workerScope.postMessage({
         type: "progress",
         progress: Math.min(97, Math.max(3, Math.round(progress * 94) + 3)),
+        stage: "converting" satisfies ConversionStage,
       });
     };
     ffmpeg.on("progress", progressListener);
-    workerScope.postMessage({ type: "progress", progress: 3 });
+    workerScope.postMessage({
+      type: "progress",
+      progress: 3,
+      stage: "converting" satisfies ConversionStage,
+    });
 
     const exitCode = await ffmpeg.exec(
       getCommand(kind, target, sourcePath, outputPath, Boolean(audioStream)),

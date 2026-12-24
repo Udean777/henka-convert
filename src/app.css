@@ -1,44 +1,72 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @theme inline {
-  --color-background: var(--paper);
-  --color-foreground: var(--ink);
-  --color-surface: var(--paper-raised);
-  --color-muted: var(--ink-muted);
-  --color-border: var(--rule);
-  --color-accent: var(--riso-blue);
-  --color-paper: var(--paper);
-  --color-paper-raised: var(--paper-raised);
-  --color-ink: var(--ink);
-  --color-ink-muted: var(--ink-muted);
-  --color-riso-blue: var(--riso-blue);
-  --color-riso-blue-soft: var(--riso-blue-soft);
-  --color-riso-pink: var(--riso-pink);
-  --color-riso-pink-text: var(--riso-pink-text);
-  --color-riso-pink-soft: var(--riso-pink-soft);
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-subtle: var(--bg-surface-subtle);
+  --color-text-primary: var(--text-primary);
+  --color-text-muted: var(--text-muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-control: var(--primary-control);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-foreground: var(--primary-foreground);
   --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
   --color-danger: var(--danger);
-  --color-accent-foreground: var(--accent-foreground);
-  --font-sans: "Avenir Next", Avenir, "Segoe UI", sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
+  --color-danger-soft: var(--danger-soft);
+
+  --color-cat-pdf-bg: var(--cat-pdf-bg);
+  --color-cat-pdf-fg: var(--cat-pdf-fg);
+  --color-cat-image-bg: var(--cat-image-bg);
+  --color-cat-image-fg: var(--cat-image-fg);
+  --color-cat-document-bg: var(--cat-document-bg);
+  --color-cat-document-fg: var(--cat-document-fg);
+  --color-cat-data-bg: var(--cat-data-bg);
+  --color-cat-data-fg: var(--cat-data-fg);
+  --color-cat-audio-bg: var(--cat-audio-bg);
+  --color-cat-audio-fg: var(--cat-audio-fg);
+  --color-cat-video-bg: var(--cat-video-bg);
+  --color-cat-video-fg: var(--cat-video-fg);
+
+  --font-sans: "DM Sans Variable", "DM Sans", -apple-system, BlinkMacSystemFont,
+    "Segoe UI", Roboto, sans-serif;
 }
 
 :root {
-  color-scheme: light;
-  --paper: #f3e7cc;
-  --paper-raised: #fff9ed;
-  --ink: #201e1e;
-  --ink-muted: #625b55;
-  --rule: #cfc2a7;
-  --riso-blue: #3454e8;
-  --riso-pink: #ef4b87;
-  --riso-pink-text: #a82b59;
-  --riso-blue-soft: #e2e7ff;
-  --riso-pink-soft: #ffe3ed;
-  --success: #28654c;
-  --danger: #a52f36;
-  --accent-foreground: #fff9ed;
-  font-family: "Avenir Next", Avenir, "Segoe UI", sans-serif;
+  color-scheme: only light;
+  --bg-canvas: #f4f7fa;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #f9fafb;
+  --text-primary: #0f172a;
+  --text-muted: #475569;
+  --border: #e2e8f0;
+  --primary: #0284c7;
+  --primary-hover: #0369a1;
+  --primary-control: #0369a1;
+  --primary-soft: #f0f9ff;
+  --primary-foreground: #ffffff;
+  --success: #16a34a;
+  --success-soft: #f0fdf4;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+
+  --cat-pdf-bg: #fee2e2;
+  --cat-pdf-fg: #dc2626;
+  --cat-image-bg: #f3e8ff;
+  --cat-image-fg: #7c3aed;
+  --cat-document-bg: #dbeafe;
+  --cat-document-fg: #2563eb;
+  --cat-data-bg: #dcfce7;
+  --cat-data-fg: #16a34a;
+  --cat-audio-bg: #ffedd5;
+  --cat-audio-fg: #ea580c;
+  --cat-video-bg: #fef3c7;
+  --cat-video-fg: #d97706;
+
+  font-family: var(--font-sans);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
@@ -46,20 +74,35 @@
 }
 
 :root.dark {
-  color-scheme: dark;
-  --paper: #201d22;
-  --paper-raised: #2c282e;
-  --ink: #f7eedc;
-  --ink-muted: #c0b6ae;
-  --rule: #504850;
-  --riso-blue: #91a4ff;
-  --riso-pink: #ff82ae;
-  --riso-pink-text: #ff82ae;
-  --riso-blue-soft: #343a58;
-  --riso-pink-soft: #4d313d;
-  --success: #8dc8a7;
-  --danger: #ff9a9b;
-  --accent-foreground: #201e1e;
+  color-scheme: only dark;
+  --bg-canvas: #0b131b;
+  --bg-surface: #152230;
+  --bg-surface-subtle: #162032;
+  --text-primary: #f8fafc;
+  --text-muted: #94a3b8;
+  --border: #26384b;
+  --primary: #38bdf8;
+  --primary-hover: #0ea5e9;
+  --primary-control: #38bdf8;
+  --primary-soft: rgba(56, 189, 248, 0.16);
+  --primary-foreground: #082f49;
+  --success: #22c55e;
+  --success-soft: rgba(34, 197, 94, 0.14);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.14);
+
+  --cat-pdf-bg: rgba(220, 38, 38, 0.22);
+  --cat-pdf-fg: #fca5a5;
+  --cat-image-bg: rgba(124, 58, 237, 0.22);
+  --cat-image-fg: #d8b4fe;
+  --cat-document-bg: rgba(37, 99, 235, 0.22);
+  --cat-document-fg: #93c5fd;
+  --cat-data-bg: rgba(22, 163, 74, 0.22);
+  --cat-data-fg: #86efac;
+  --cat-audio-bg: rgba(234, 88, 12, 0.22);
+  --cat-audio-fg: #fdba74;
+  --cat-video-bg: rgba(217, 119, 6, 0.22);
+  --cat-video-fg: #fcd34d;
 }
 
 * {
@@ -68,7 +111,7 @@
 
 html {
   min-width: 320px;
-  background: var(--paper);
+  background: var(--bg-canvas);
   scroll-behavior: smooth;
   scroll-padding-block: 1rem;
 }
@@ -77,34 +120,23 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
+  background: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
 }
 
 :where(button:not(:disabled), a[href], [role="button"]) {
   touch-action: manipulation;
-  transition:
-    transform 150ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    box-shadow 150ms cubic-bezier(0.2, 0.7, 0.2, 1),
-    background-color 150ms ease,
-    color 150ms ease;
-}
-
-button:active:not(:disabled),
-[role="button"]:active,
-a[href]:active {
-  transform: translateY(1px) scale(0.985) !important;
-  transition-duration: 70ms;
 }
 
 :focus-visible {
-  outline: 3px solid var(--riso-pink);
-  outline-offset: 3px;
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 ::selection {
-  background: var(--riso-pink);
-  color: #201e1e;
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -115,37 +147,5 @@ a[href]:active {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-  }
-
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation-duration: 0.01ms !important;
-  }
-}
-
-@keyframes page-enter-fallback {
-  from {
-    opacity: 0;
-    transform: translateY(0.35rem);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@supports not (view-transition-name: root) {
-  .page-main {
-    animation: page-enter-fallback 240ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  @supports not (view-transition-name: root) {
-    .page-main {
-      animation: none;
-    }
   }
 }

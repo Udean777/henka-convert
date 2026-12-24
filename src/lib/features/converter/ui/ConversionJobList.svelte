@@ -1,210 +1,301 @@
 <script lang="ts">
-  import { formatBytes } from "../shared/files";
-  import type { ConversionOutput, FileJob } from "../shared/types";
-  import type { WorkspaceText } from "../application/workspace.svelte";
+  import { AlertCircle, CheckCircle2, Plus, Trash2, X } from "@lucide/svelte";
+  import {
+    ALL_FILE_ACCEPT,
+    detectFileKinds,
+    formatBytes,
+    getFileExtensionLabel,
+  } from "../shared/files";
+  import type { ConverterKind, FileJob } from "../shared/types";
+  import { TOOL_CATEGORY_MAP, type ToolCategoryId } from "../catalog";
+  import ToolIcon from "./ToolIcon.svelte";
+  import {
+    getFormatsForKind,
+    type WorkspaceText,
+  } from "../application/workspace.svelte";
 
   interface Props {
     jobs: FileJob[];
-    finishedOutputCount: number;
+    title?: string;
+    accept?: string;
     busy: boolean;
-    canConvert: boolean;
-    downloadError: string;
     text: WorkspaceText;
-    statusLabel: (status: FileJob["status"]) => string;
-    onConvert: () => void;
-    onDownloadAll: () => void;
+    statusLabel: (job: FileJob) => string;
+    onAddFiles: (files: File[]) => void;
+    onTargetChange: (id: string, target: string) => void;
+    onKindChange: (id: string, kind: ConverterKind) => void;
     onClear: () => void;
     onRemove: (id: string) => void;
     onSelectWorksheet: (id: string, worksheetName: string) => void;
-    onDownload: (output: ConversionOutput) => void;
   }
 
   let {
     jobs,
-    finishedOutputCount,
+    title,
+    accept = ALL_FILE_ACCEPT,
     busy,
-    canConvert,
-    downloadError,
     text,
     statusLabel,
-    onConvert,
-    onDownloadAll,
+    onAddFiles,
+    onTargetChange,
+    onKindChange,
     onClear,
     onRemove,
     onSelectWorksheet,
-    onDownload,
   }: Props = $props();
+
+  let failedPreviews = $state<Record<string, boolean>>({});
+
+  const hasMixedKinds = $derived(
+    jobs.length > 1 && !jobs.every((job) => job.kind === jobs[0].kind),
+  );
+
+  function categoryForKind(kind: ConverterKind) {
+    const id: ToolCategoryId = kind === "docx" ? "document" : kind;
+    return TOOL_CATEGORY_MAP[id];
+  }
 </script>
 
-<div class="mt-8">
-  <div class="mb-3 flex flex-wrap items-center justify-between gap-3">
-    <h2 class="text-base font-semibold">
-      {jobs.length}
-      {jobs.length === 1 ? text.file : text.files}
-    </h2>
-    <div class="flex flex-wrap gap-2">
-      {#if finishedOutputCount > 1}
-        <button
-          class="inline-flex min-h-[2.55rem] items-center border border-ink bg-transparent px-3 py-[0.55rem] text-[0.8rem] font-bold text-ink transition-colors hover:bg-riso-blue-soft"
-          type="button"
-          onclick={onDownloadAll}>{text.downloadAll}</button
-        >
+<div class="relative flex flex-1 flex-col p-4 pb-24 sm:p-6 sm:pb-24 lg:p-8 lg:pb-24">
+  <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-baseline gap-2.5">
+      {#if title}
+        <h1 class="m-0 text-xl font-extrabold tracking-[-0.02em] text-text-primary sm:text-2xl">
+          {title}
+        </h1>
       {/if}
-      {#if jobs.length}
-        <button
-          class="inline-flex min-h-[2.55rem] items-center border border-ink bg-transparent px-3 py-[0.55rem] text-[0.8rem] font-bold text-ink transition-colors hover:bg-riso-blue-soft disabled:cursor-not-allowed disabled:opacity-55"
-          type="button"
-          disabled={busy}
-          onclick={onClear}>{text.clear}</button
-        >
-      {/if}
-      <button
-        class="inline-flex min-h-[2.65rem] items-center border border-ink bg-riso-pink px-4 py-[0.6rem] text-[0.85rem] font-extrabold text-[#201e1e] transition-[background-color,transform] hover:bg-riso-blue-soft hover:-translate-x-px hover:-translate-y-px disabled:cursor-not-allowed disabled:opacity-55"
-        type="button"
-        disabled={busy || !canConvert}
-        onclick={onConvert}>{text.convert}</button
+      <span
+        class="inline-flex items-center rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-semibold text-text-muted tabular-nums"
       >
+        {jobs.length}
+        {jobs.length === 1 ? text.file : text.files}
+      </span>
     </div>
+
+    <button
+      type="button"
+      disabled={busy}
+      onclick={onClear}
+      class="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface px-3 text-xs font-semibold text-text-muted transition-colors duration-150 hover:border-danger/50 hover:text-danger disabled:cursor-not-allowed disabled:opacity-55"
+    >
+      <Trash2 size={14} aria-hidden="true" />
+      <span>{text.clear}</span>
+    </button>
   </div>
 
-  {#if downloadError}
-    <p class="mb-3 text-sm text-danger" role="alert">
-      {downloadError}
-    </p>
-  {/if}
-
-  {#if jobs.length === 0}
-    <div
-      class="border-y border-rule py-6 text-center text-[0.85rem] text-ink-muted"
-    >
-      {text.noFiles}
-    </div>
-  {:else}
-    <ul class="m-0 list-none border-y border-rule p-0 divide-y divide-border">
-      {#each jobs as job (job.id)}
-        {@const singleOutput =
-          job.status === "done" && job.outputs.length === 1
-            ? job.outputs[0]
-            : undefined}
-        <li
-          class="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between"
+  <ul
+    class="m-0 grid list-none grid-cols-1 gap-4 p-0 sm:grid-cols-2 xl:grid-cols-3"
+  >
+    {#each jobs as job (job.id)}
+      {@const category = categoryForKind(job.kind)}
+      {@const possibleKinds = detectFileKinds(job.file)}
+      {@const extLabel = getFileExtensionLabel(job.file.name)}
+      {@const showImagePreview =
+        Boolean(job.previewUrl) && !failedPreviews[job.id]}
+      <li
+        class="relative flex flex-col rounded-xl border bg-surface p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.03)] transition-colors duration-150 {job.status ===
+        'error'
+          ? 'border-danger/50'
+          : job.status === 'done'
+            ? 'border-success/50'
+            : 'border-border'}"
+      >
+        <button
+          type="button"
+          disabled={busy}
+          onclick={() => onRemove(job.id)}
+          aria-label={`${text.remove} ${job.file.name}`}
+          title={text.remove}
+          class="absolute top-2.5 right-2.5 z-10 inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border bg-surface/95 text-text-muted transition-colors duration-150 hover:border-danger/50 hover:bg-danger-soft hover:text-danger disabled:cursor-not-allowed disabled:opacity-45"
         >
-          <div class="min-w-0 flex-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <p class="max-w-full truncate text-sm font-medium">
-                {singleOutput?.name ?? job.file.name}
-              </p>
+          <X size={15} aria-hidden="true" />
+        </button>
+
+        <div
+          class="relative flex h-32 w-full items-center justify-center overflow-hidden rounded-lg bg-surface-subtle"
+        >
+          {#if showImagePreview}
+            <img
+              src={job.previewUrl}
+              alt={job.file.name}
+              class="max-h-full max-w-full object-contain"
+              onerror={() => {
+                failedPreviews[job.id] = true;
+              }}
+            />
+            <span
+              class="absolute bottom-2 left-2 rounded-md border border-border bg-surface/95 px-1.5 py-0.5 text-[0.68rem] font-bold tracking-wide text-text-primary"
+            >
+              {extLabel}
+            </span>
+          {:else}
+            <div class="flex flex-col items-center gap-2">
               <span
-                class="inline-block bg-transparent py-[0.15rem] text-[0.73rem] font-bold {job.status ===
+                class="grid size-12 place-items-center rounded-xl {category.badgeClass}"
+              >
+                <ToolIcon icon={category.icon} size={24} />
+              </span>
+              <span
+                class="rounded-md border border-border bg-surface px-2 py-0.5 text-[0.7rem] font-bold tracking-wider text-text-primary"
+              >
+                {extLabel}
+              </span>
+            </div>
+          {/if}
+        </div>
+
+        <div class="mt-3 flex flex-1 flex-col gap-2">
+          <div class="min-w-0">
+            <p
+              class="m-0 truncate text-sm font-bold text-text-primary"
+              title={job.file.name}
+            >
+              {job.file.name}
+            </p>
+            <div
+              class="mt-1 flex items-center justify-between gap-2 text-xs text-text-muted"
+            >
+              <span class="font-medium tabular-nums"
+                >{formatBytes(job.file.size)}</span
+              >
+              <span
+                class="inline-flex items-center gap-1 font-semibold {job.status ===
                 'ready'
-                  ? 'text-ink-muted'
+                  ? 'text-text-muted'
                   : job.status === 'converting'
-                    ? 'text-riso-blue'
+                    ? 'text-primary-hover'
                     : job.status === 'done'
                       ? 'text-success'
-                      : 'text-danger'}">{statusLabel(job.status)}</span
+                      : 'text-danger'}"
               >
+                {#if job.status === "done"}
+                  <CheckCircle2 size={13} aria-hidden="true" />
+                {:else if job.status === "error"}
+                  <AlertCircle size={13} aria-hidden="true" />
+                {/if}
+                <span>{statusLabel(job)}</span>
+              </span>
             </div>
-            <p class="mt-1 text-xs text-ink-muted">
-              {#if singleOutput}
-                {formatBytes(singleOutput.blob.size)}
-                <span aria-hidden="true"> · </span>
-                {text.convertedFrom}
-                {job.file.name}
-                ({formatBytes(job.file.size)})
-              {:else}
-                {formatBytes(job.file.size)}
-              {/if}
-            </p>
-            {#if job.worksheetNamesLoading}
-              <p class="mt-2 text-sm text-ink-muted" role="status">
-                {text.dataWorksheetNamesLoading}
-              </p>
-            {:else if job.worksheetNames && job.worksheetNames.length > 1}
-              <label class="mt-3 flex max-w-sm flex-col gap-1.5 text-sm">
-                {text.dataSelectWorksheet}
-                <select
-                  class="max-w-full border border-ink bg-paper-raised px-[0.7rem] py-2 text-ink"
-                  value={job.selectedWorksheet ?? ""}
-                  disabled={busy}
-                  aria-label={`${text.dataSelectWorksheet}: ${job.file.name}`}
-                  onchange={(event) =>
-                    onSelectWorksheet(job.id, event.currentTarget.value)}
-                >
-                  <option value="" disabled>{text.dataSelectWorksheet}</option>
-                  {#each job.worksheetNames as worksheetName (worksheetName)}
-                    <option value={worksheetName}>{worksheetName}</option>
-                  {/each}
-                </select>
-              </label>
-            {/if}
-            {#if job.status === "converting"}
+          </div>
+
+          {#if job.status === "converting"}
+            <div class="space-y-1">
               <div
-                class="mt-3 h-1.5 overflow-hidden bg-border"
+                class="h-1.5 w-full overflow-hidden rounded-full bg-border"
                 role="progressbar"
                 aria-valuenow={job.progress}
                 aria-valuemin="0"
                 aria-valuemax="100"
-                aria-label={`${text.converting} ${job.file.name}`}
+                aria-label={`${statusLabel(job)} ${job.file.name}`}
               >
                 <div
-                  class="h-full bg-riso-blue transition-[width]"
-                  style={`width: ${Math.max(4, job.progress)}%`}
+                  class="h-full rounded-full bg-primary transition-[width] duration-150"
+                  style={`width: ${Math.max(5, job.progress)}%`}
                 ></div>
               </div>
-            {/if}
-            {#if job.status === "done" && job.outputs.length > 1}
-              <ul class="mt-3 space-y-1.5" aria-label={text.convertedFiles}>
-                {#each job.outputs as output (output.name)}
-                  <li
-                    class="flex min-w-0 items-baseline justify-between gap-3 text-xs"
-                  >
-                    <span class="min-w-0 truncate">{output.name}</span>
-                    <span class="shrink-0 text-ink-muted"
-                      >{formatBytes(output.blob.size)}</span
-                    >
-                  </li>
-                {/each}
-              </ul>
-            {/if}
-            {#if job.error}
-              <p class="mt-2 text-sm text-danger" role="alert">
-                {text.errorPrefix}: {job.error}
+              <p class="m-0 text-right text-[0.7rem] font-semibold text-text-muted tabular-nums">
+                {Math.round(job.progress)}%
               </p>
-            {/if}
-            {#each job.outputs as output (output.name)}
-              {#if output.note}
-                <p class="mt-2 text-xs leading-5 text-ink-muted">
-                  {output.note}
-                </p>
-              {/if}
-            {/each}
-          </div>
-          <div
-            class="flex min-w-0 max-w-full flex-wrap items-center gap-2 sm:max-w-[50%] sm:justify-end"
-          >
-            {#if job.status === "done"}
-              {#each job.outputs as output (output.name)}
+            </div>
+          {/if}
+
+          {#if possibleKinds.length > 1}
+            <div class="inline-flex items-center gap-1.5">
+              {#each possibleKinds as kindOption (kindOption)}
                 <button
-                  class="inline-flex min-h-[2.55rem] items-center border border-ink bg-transparent px-3 py-[0.55rem] text-[0.8rem] font-bold text-ink transition-colors hover:bg-riso-blue-soft"
                   type="button"
-                  onclick={() => onDownload(output)}
-                  >{text.download}{job.outputs.length > 1
-                    ? ` · ${output.name}`
-                    : ""}</button
+                  disabled={busy}
+                  aria-pressed={job.kind === kindOption}
+                  class="cursor-pointer rounded-md border px-2 py-1 text-xs font-semibold transition-colors duration-150 {job.kind ===
+                  kindOption
+                    ? 'border-primary-control bg-primary-control text-primary-foreground'
+                    : 'border-border bg-surface-subtle text-text-muted hover:text-text-primary'}"
+                  onclick={() => onKindChange(job.id, kindOption)}
                 >
+                  {kindOption === "docx"
+                    ? text.treatAsDocument
+                    : text.treatAsTable}
+                </button>
               {/each}
-            {/if}
-            <button
-              class="min-h-10 border-0 bg-transparent px-[0.65rem] py-2 text-[0.8rem] text-ink-muted hover:text-danger hover:underline hover:underline-offset-4 disabled:cursor-not-allowed disabled:opacity-55"
-              type="button"
-              aria-label={`${text.remove} ${job.file.name}`}
-              disabled={busy}
-              onclick={() => onRemove(job.id)}>{text.remove}</button
+            </div>
+          {/if}
+
+          {#if job.worksheetNamesLoading}
+            <p class="m-0 text-xs text-text-muted" role="status">
+              {text.dataWorksheetNamesLoading}
+            </p>
+          {:else if job.worksheetNames && job.worksheetNames.length > 1}
+            <label class="flex flex-col gap-1 text-xs font-semibold text-text-primary">
+              <span>{text.dataSelectWorksheet}</span>
+              <select
+                class="min-h-9 w-full rounded-lg border border-border bg-surface-subtle px-2.5 py-1.5 text-xs font-medium text-text-primary"
+                value={job.selectedWorksheet ?? ""}
+                disabled={busy}
+                aria-label={`${text.dataSelectWorksheet}: ${job.file.name}`}
+                onchange={(event) =>
+                  onSelectWorksheet(job.id, event.currentTarget.value)}
+              >
+                <option value="" disabled>{text.dataSelectWorksheet}</option>
+                {#each job.worksheetNames as worksheetName (worksheetName)}
+                  <option value={worksheetName}>{worksheetName}</option>
+                {/each}
+              </select>
+            </label>
+          {/if}
+
+          {#if hasMixedKinds || jobs.length > 1}
+            <label
+              class="mt-auto flex items-center justify-between gap-2 border-t border-border pt-2.5 text-xs font-semibold text-text-muted"
             >
-          </div>
-        </li>
-      {/each}
-    </ul>
-  {/if}
+              <span>{text.convertTo}</span>
+              <select
+                class="min-h-8 max-w-[9.5rem] rounded-lg border border-border bg-surface-subtle px-2 py-1 text-xs font-semibold text-text-primary"
+                value={job.target}
+                disabled={busy}
+                aria-label={`${text.convertTo}: ${job.file.name}`}
+                onchange={(event) =>
+                  onTargetChange(job.id, event.currentTarget.value)}
+              >
+                {#each getFormatsForKind(job.kind) as format (format.value)}
+                  <option value={format.value}>{format.label}</option>
+                {/each}
+              </select>
+            </label>
+          {/if}
+
+          {#if job.error}
+            <p
+              class="m-0 rounded-lg border border-danger/30 bg-danger-soft px-2.5 py-2 text-xs leading-5 text-danger"
+              role="alert"
+            >
+              {job.error}
+            </p>
+          {/if}
+        </div>
+      </li>
+    {/each}
+  </ul>
+
+  <div class="sticky right-4 bottom-6 mt-6 flex justify-end pointer-events-none">
+    <label
+      title={text.addMoreFiles}
+      aria-label={text.addMoreFiles}
+      class="pointer-events-auto inline-flex size-14 cursor-pointer items-center justify-center rounded-full bg-primary text-primary-foreground shadow-[0_6px_20px_rgba(2,132,199,0.35)] transition-colors duration-150 hover:bg-primary-hover has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-55"
+    >
+      <Plus size={24} aria-hidden="true" />
+      <input
+        class="sr-only"
+        type="file"
+        accept={accept || ALL_FILE_ACCEPT}
+        multiple
+        disabled={busy}
+        onchange={(event) => {
+          if (event.currentTarget.files?.length) {
+            onAddFiles(Array.from(event.currentTarget.files));
+          }
+          event.currentTarget.value = "";
+        }}
+      />
+    </label>
+  </div>
 </div>

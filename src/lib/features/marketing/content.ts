@@ -19,6 +19,7 @@ export const siteChrome = {
   en: {
     navigation: "Main navigation",
     home: "Home",
+    allTools: "All Tools",
     convert: "Convert",
     formats: "Formats",
     howItWorks: "How it works",
@@ -29,6 +30,7 @@ export const siteChrome = {
   id: {
     navigation: "Navigasi utama",
     home: "Beranda",
+    allTools: "Semua Alat",
     convert: "Konversi",
     formats: "Format",
     howItWorks: "Cara kerja",
