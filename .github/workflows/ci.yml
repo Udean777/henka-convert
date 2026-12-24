@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, dev]
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check-and-build:
+    name: Typecheck & Build (SvelteKit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.11"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
+      - name: Run svelte-check
+        run: bun run check
+
+      - name: Build static site
+        run: bun run build
+
+      - name: Verify Cloudflare Pages 25 MiB asset limit
+        run: |
+          set -euo pipefail
+          OVERSIZED=$(find build -type f -size +25M)
+          if [ -n "$OVERSIZED" ]; then
+            echo "::error::Found build files exceeding Cloudflare Pages 25 MiB limit:"
+            echo "$OVERSIZED"
+            exit 1
+          fi
+          test -f build/ffmpeg/ffmpeg-core.wasm.part0
+          test -f build/ffmpeg/ffmpeg-core.wasm.part1
+          test -f build/_headers
+          test -f build/_redirects
+          test -f build/sitemap.xml

@@ -1,6 +1,5 @@
 import { FFmpeg } from "@ffmpeg/ffmpeg";
 import coreUrl from "@ffmpeg/core?url";
-import wasmUrl from "@ffmpeg/core/wasm?url";
 import { getAudioFormatFromFilename } from "../audio/formats";
 import { getVideoFormatFromFilename } from "../video/formats";
 import type { AudioFormat } from "../audio/types";
@@ -56,8 +55,25 @@ workerScope.onmessage = (event) => {
   void convert(event.data);
 };
 
+async function loadFfmpegWasmUrl(): Promise<string> {
+  const parts = await Promise.all(
+    [
+      "/ffmpeg/ffmpeg-core.wasm.part0",
+      "/ffmpeg/ffmpeg-core.wasm.part1",
+    ].map(async (url) => {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch ${url}: ${response.status}`);
+      }
+      return response.arrayBuffer();
+    }),
+  );
+  return URL.createObjectURL(new Blob(parts, { type: "application/wasm" }));
+}
+
 async function convert({ file, kind, target }: Request) {
   const ffmpeg = new FFmpeg();
+  let wasmBlobUrl: string | undefined;
   try {
     assertInputSize(file, kind);
     const sourceFormat =
@@ -71,7 +87,8 @@ async function convert({ file, kind, target }: Request) {
       progress: 2,
       stage: "preparing" satisfies ConversionStage,
     });
-    await ffmpeg.load({ coreURL: coreUrl, wasmURL: wasmUrl });
+    wasmBlobUrl = await loadFfmpegWasmUrl();
+    await ffmpeg.load({ coreURL: coreUrl, wasmURL: wasmBlobUrl });
     workerScope.postMessage({
       type: "progress",
       progress: 3,
@@ -145,6 +162,7 @@ async function convert({ file, kind, target }: Request) {
     });
   } finally {
     if (ffmpeg.loaded) ffmpeg.terminate();
+    if (wasmBlobUrl) URL.revokeObjectURL(wasmBlobUrl);
   }
 }
 

@@ -35,16 +35,51 @@ export interface ToolCopy {
   seoDescription: string;
 }
 
+export type ProcessingMode = "local" | "server";
+
+export type ToolOperation =
+  | "convert"
+  | "merge-pdf"
+  | "split-pdf"
+  | "rotate-pdf"
+  | "extract-audio"
+  | "video-to-gif";
+
+export interface ToolOperationConfig {
+  minFiles?: number;
+  multiFile?: boolean;
+  requiresOptions?: boolean;
+}
+
 export interface ConverterTool {
   slug: string;
   category: ToolCategoryId;
   kind: ConverterKind;
   featured: "core" | "shortcut";
   icon: ToolIconId;
+  processingMode: ProcessingMode;
+  operation: ToolOperation;
+  operationConfig?: ToolOperationConfig;
   defaultTarget?: string;
   accept: string;
   acceptedSummary: Record<Language, string>;
   copy: Record<Language, ToolCopy>;
+}
+
+type ConverterToolDefinition = Omit<
+  ConverterTool,
+  "processingMode" | "operation"
+> & {
+  processingMode?: ProcessingMode;
+  operation?: ToolOperation;
+};
+
+function defineTool(tool: ConverterToolDefinition): ConverterTool {
+  return {
+    ...tool,
+    processingMode: tool.processingMode ?? "local",
+    operation: tool.operation ?? "convert",
+  };
 }
 
 export const TOOL_CATEGORIES: readonly ToolCategoryMeta[] = [
@@ -97,7 +132,7 @@ export const TOOL_CATEGORY_MAP: Record<ToolCategoryId, ToolCategoryMeta> =
     TOOL_CATEGORIES.map((category) => [category.id, category]),
   ) as Record<ToolCategoryId, ToolCategoryMeta>;
 
-export const CONVERTER_TOOLS: readonly ConverterTool[] = [
+const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
   // 6 Core Category Tools
   {
     slug: "image-converter",
@@ -642,6 +677,9 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
     },
   },
 ] as const;
+
+export const CONVERTER_TOOLS: readonly ConverterTool[] =
+  TOOL_DEFINITIONS.map(defineTool);
 
 export const CORE_TOOLS = CONVERTER_TOOLS.filter(
   (tool) => tool.featured === "core",
