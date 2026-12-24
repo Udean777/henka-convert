@@ -16,7 +16,7 @@ export function convertDocumentInWorker(
   try {
     worker = new Worker(new URL("./worker.ts", import.meta.url), {
       type: "module",
-      name: "henka-document-conversion",
+      name: "kovert-document-conversion",
     });
   } catch {
     throw new DocumentConversionError("worker-unsupported");

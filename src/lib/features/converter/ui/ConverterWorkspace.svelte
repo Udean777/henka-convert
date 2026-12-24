@@ -87,7 +87,7 @@
   function downloadAll() {
     if (!finishedOutputs.length) return;
     workspace.setDownloadError("");
-    void downloadOutputs(finishedOutputs, "henka-converted.zip").catch(() =>
+    void downloadOutputs(finishedOutputs, "kovert-converted.zip").catch(() =>
       workspace.setDownloadError(text.errorPrefix),
     );
   }

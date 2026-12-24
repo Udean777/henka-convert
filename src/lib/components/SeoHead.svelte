@@ -22,8 +22,7 @@
   const websiteJsonLd = JSON.stringify({
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Henka Convert",
-    alternateName: "Henka",
+    name: "Kovert",
     url: `${SITE_ORIGIN}/`,
   }).replaceAll("<", "\\u003c");
 </script>
@@ -33,7 +32,7 @@
   <meta name="description" content={description} />
   <link rel="canonical" href={canonical} />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="Henka Convert" />
+  <meta property="og:site_name" content="Kovert" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
@@ -44,7 +43,7 @@
   <meta property="og:image:height" content="630" />
   <meta
     property="og:image:alt"
-    content="Henka Convert social card reading Convert files. Keep them yours, with a Start converting call to action and folded ribbon artwork"
+    content="Kovert social card reading Convert files. Keep them yours."
   />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
@@ -52,7 +51,7 @@
   <meta name="twitter:image" content={socialImage} />
   <meta
     name="twitter:image:alt"
-    content="Henka Convert social card reading Convert files. Keep them yours, with a Start converting call to action and folded ribbon artwork"
+    content="Kovert social card reading Convert files. Keep them yours."
   />
   {#if website}
     {@html `<script type="application/ld+json">${websiteJsonLd}</script>`}

@@ -35,7 +35,7 @@
 </script>
 
 <svelte:head>
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
   <link rel="icon" type="image/webp" sizes="32x32" href="/favicon-32.webp" />
   <link rel="icon" type="image/webp" sizes="512x512" href="/favicon.webp" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.webp" />
@@ -54,7 +54,7 @@
     >
       <div class="grid gap-1">
         <strong class="text-sm font-bold text-text-primary"
-          >Henka Convert</strong
+          >Kovert</strong
         >
         <span>{footerNote}</span>
       </div>

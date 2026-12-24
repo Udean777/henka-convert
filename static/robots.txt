@@ -1,4 +1,4 @@
 User-agent: *
 Disallow:
 
-Sitemap: https://henka-convert.vercel.app/sitemap.xml
+Sitemap: https://kovert.pages.dev/sitemap.xml

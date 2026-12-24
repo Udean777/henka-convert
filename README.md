@@ -1,7 +1,7 @@
-# Henka Convert
+# Kovert
 
 <p align="center">
-  <img src="static/images/henka-convert-og.webp" alt="Henka Convert: Convert files. Keep them yours." width="100%" />
+  <img src="static/images/kovert-og.webp" alt="Kovert: Convert files. Keep them yours." width="100%" />
 </p>
 
 <p align="center">
@@ -40,7 +40,7 @@ Tailwind utilities handle component layout, spacing, type, colors, and responsiv
 
 ## What it does
 
-Henka brings common file conversions into one workspace. Choose a tool, add a file, select an output format, and download the result from your browser.
+Kovert brings common file conversions into one workspace. Choose a tool, add a file, select an output format, and download the result from your browser.
 
 - **Images and PDFs:** convert image formats, export PDF pages, or create a PDF from images.
 - **Documents and tables:** work with text documents, CSV, JSON, spreadsheets, and HTML tables.
@@ -79,7 +79,7 @@ bun run build
 
 ## Supported formats
 
-Henka supports image, document, table, audio, and video conversion. Some formats have limits or experimental paths, so check the [full format matrix](docs/format-matrix.md) before relying on a specific conversion.
+Kovert supports image, document, table, audio, and video conversion. Some formats have limits or experimental paths, so check the [full format matrix](docs/format-matrix.md) before relying on a specific conversion.
 
 <details>
   <summary>View format groups and conversion notes</summary>
@@ -132,7 +132,7 @@ The visual direction and color palette are documented in [DESIGN.md](DESIGN.md).
 
 ## Static deployment
 
-`bun run build` writes the site to `build/` through `@sveltejs/adapter-static`. Routes must remain prerenderable. Henka has no conversion backend, database, or file upload service.
+`bun run build` writes the site to `build/` through `@sveltejs/adapter-static`. Routes must remain prerenderable. Kovert has no conversion backend, database, or file upload service.
 
 ## License note
 

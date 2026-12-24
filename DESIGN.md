@@ -1,10 +1,10 @@
-# Henka Convert Design System
+# Kovert Design System
 
 ## Identity
 
-Henka Convert is a local-first browser file conversion utility. Its visual language follows a **Classic Utility Clean** aesthetic inspired by iLovePDF and Smallpdf: bright neutral surfaces, crisp `1px` borders, generous spacing, zero decorative clutter, and a single Nordic Sky blue primary action color so users always know where to click next.
+Kovert is a local-first browser file conversion utility. Its visual language follows a **Classic Utility Clean** aesthetic inspired by iLovePDF and Smallpdf: bright neutral surfaces, crisp `1px` borders, generous spacing, zero decorative clutter, and a single Nordic Sky blue primary action color so users always know where to click next.
 
-- **Brand mark**: Simple geometric blue rounded-square SVG mark (`H`) paired with `Henka Convert` in clean sans-serif. Replaces the legacy risograph artwork and folded-ribbon bitmap logo.
+- **Brand mark**: Simple geometric blue rounded-square SVG mark (`K`) paired with `Kovert` in clean sans-serif. Replaces the legacy risograph artwork and folded-ribbon bitmap logo.
 - **Tone**: Practical, immediate, trustworthy. Every screen communicates clearly that files are processed locally on the user's device and never uploaded.
 - **No fancy styling**: No paper textures, no offset hard shadows, no serif display headlines, no decorative illustrations or view-transition gimmicks.
 
@@ -55,7 +55,7 @@ White on `#0284C7` is reserved for large CTA labels. Use `#0369A1` for light-mod
 
 - Use named imports from `@lucide/svelte` for UI icons in navigation, tool cards, file cards, actions, and status indicators.
 - Prefer an icon that represents the action or file type. When a format lacks a dedicated icon, use its category icon with a visible extension label such as `HEIC`, `CSV`, or `XLSX`.
-- Handcraft an SVG only when neither a specific Lucide icon nor a suitable generic Lucide icon communicates the intended meaning. The Henka logo is a separate brand asset.
+- Handcraft an SVG only when neither a specific Lucide icon nor a suitable generic Lucide icon communicates the intended meaning. The Kovert logo is a separate brand asset.
 
 ### Category Icon Accents
 
@@ -73,7 +73,7 @@ The brand mark and primary CTAs use the Nordic Sky accent (`--primary`). Tool ca
 ## Typography
 
 - **Font family**: **DM Sans** everywhere (`"DM Sans Variable", "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`). Single-font system with no serif display font and no separate monospace font.
-- **Loading strategy**: Self-hosted via `@fontsource-variable/dm-sans` bundled into the static build — zero third-party font requests, consistent with Henka Convert's local-first privacy guarantee.
+- **Loading strategy**: Self-hosted via `@fontsource-variable/dm-sans` bundled into the static build — zero third-party font requests, consistent with Kovert's local-first privacy guarantee.
 - **Numeric alignment**: Apply `font-variant-numeric: tabular-nums` (`tabular-nums`) on file sizes, page counts, progress percentages, and counters so numbers stay aligned during conversion.
 - **Weight & size scale**:
   - Page hero title: `clamp(1.75rem, 3.5vw, 2.5rem)`, `font-weight: 800`, `letter-spacing: -0.025em`, `line-height: 1.15`
@@ -116,7 +116,7 @@ The brand mark and primary CTAs use the Nordic Sky accent (`--primary`). Tool ca
 ## Navigation & Shell
 
 - **Header (`AppHeader`)**: Sticky white (`--bg-surface`) topbar with bottom border:
-  - Left: Blue SVG brand mark + `Henka Convert` (links to `/`).
+  - Left: Blue SVG brand mark + `Kovert` (links to `/`).
   - Center/Left: **All Tools ▾** dropdown menu (grouped by category), **Formats**, **Help**.
   - Right: `EN / ID` language segmented control + Light/Dark theme icon button.
 - **Footer**: Clean muted bar on `--bg-surface` with brand summary and links to `/formats`, `/how-it-works`, `/help`, `/privacy`, `/about`.

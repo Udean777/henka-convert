@@ -1,5 +1,5 @@
 {
-  "name": "henka-convert",
+  "name": "kovert",
   "private": true,
   "version": "0.0.1",
   "packageManager": "bun@1.3.11",

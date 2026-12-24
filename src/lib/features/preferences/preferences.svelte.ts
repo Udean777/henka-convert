@@ -43,11 +43,11 @@ export function createPreferences() {
     },
     initialize() {
       try {
-        const savedLanguage = localStorage.getItem("henka-language");
+        const savedLanguage = localStorage.getItem("kovert-language");
         if (savedLanguage === "id" || savedLanguage === "en") {
           state.language = savedLanguage;
         }
-        const savedTheme = localStorage.getItem("henka-theme");
+        const savedTheme = localStorage.getItem("kovert-theme");
         if (isThemePreference(savedTheme)) {
           state.theme = savedTheme;
         } else {
@@ -75,7 +75,7 @@ export function createPreferences() {
       state.language = language;
       document.documentElement.lang = language;
       try {
-        localStorage.setItem("henka-language", language);
+        localStorage.setItem("kovert-language", language);
       } catch {
         // The choice still applies until this page is closed.
       }
@@ -83,7 +83,7 @@ export function createPreferences() {
     setTheme(theme: ThemePreference) {
       applyTheme(theme);
       try {
-        localStorage.setItem("henka-theme", theme);
+        localStorage.setItem("kovert-theme", theme);
       } catch {
         // The choice still applies until this page is closed.
       }

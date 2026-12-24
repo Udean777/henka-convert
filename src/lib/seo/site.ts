@@ -1,7 +1,7 @@
 import { TOOL_SLUGS } from "$lib/features/converter/catalog";
 
-export const SITE_ORIGIN = "https://henka-convert.vercel.app";
-export const SOCIAL_IMAGE_PATH = "/images/henka-convert-og.webp?v=2";
+export const SITE_ORIGIN = "https://kovert.pages.dev";
+export const SOCIAL_IMAGE_PATH = "/images/kovert-og.webp?v=3";
 
 const STATIC_ROUTES = [
   "/",

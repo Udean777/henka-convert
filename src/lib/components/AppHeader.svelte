@@ -51,7 +51,7 @@
       >
         <BrandMark size={32} />
         <span class="text-base font-extrabold tracking-[-0.025em] sm:text-lg"
-          >Henka Convert</span
+          >Kovert</span
         >
       </a>
 

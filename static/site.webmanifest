@@ -1,20 +1,20 @@
 {
-  "name": "Henka Convert",
-  "short_name": "Henka",
+  "name": "Kovert",
+  "short_name": "Kovert",
   "description": "A browser-based file conversion lab.",
   "icons": [
     {
-      "src": "/icons/henka-icon-192.webp",
+      "src": "/icons/kovert-icon-192.webp",
       "sizes": "192x192",
       "type": "image/webp"
     },
     {
-      "src": "/icons/henka-icon-512.webp",
+      "src": "/icons/kovert-icon-512.webp",
       "sizes": "512x512",
       "type": "image/webp"
     },
     {
-      "src": "/icons/henka-icon-maskable-512.webp",
+      "src": "/icons/kovert-icon-maskable-512.webp",
       "sizes": "512x512",
       "type": "image/webp",
       "purpose": "maskable"

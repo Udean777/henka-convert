@@ -115,7 +115,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "Image Converter",
         description:
           "Convert JPG, PNG, WebP, AVIF, HEIC, SVG, and more directly in your browser.",
-        seoTitle: "Image Converter — Local Browser Tool | Henka Convert",
+        seoTitle: "Image Converter — Local Browser Tool | Kovert",
         seoDescription:
           "Convert JPG, PNG, WebP, AVIF, HEIC, SVG, TIFF, BMP, GIF, ICO, and JPEG XL images locally on your device.",
       },
@@ -123,7 +123,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "Konverter Gambar",
         description:
           "Konversi JPG, PNG, WebP, AVIF, HEIC, SVG, dan lainnya langsung di browser.",
-        seoTitle: "Konverter Gambar — Alat Lokal Browser | Henka Convert",
+        seoTitle: "Konverter Gambar — Alat Lokal Browser | Kovert",
         seoDescription:
           "Konversi gambar JPG, PNG, WebP, AVIF, HEIC, SVG, TIFF, BMP, GIF, ICO, dan JPEG XL secara lokal di perangkat Anda.",
       },
@@ -145,7 +145,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "PDF Converter",
         description:
           "Export PDF pages to JPG, PNG, or WebP images, or extract selectable text.",
-        seoTitle: "PDF Converter — Local Browser Tool | Henka Convert",
+        seoTitle: "PDF Converter — Local Browser Tool | Kovert",
         seoDescription:
           "Export PDF pages to JPG, PNG, or WebP images or extract text locally in your browser without uploading files.",
       },
@@ -153,7 +153,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "Konverter PDF",
         description:
           "Ekspor halaman PDF ke gambar JPG, PNG, atau WebP, atau ambil teks dari PDF.",
-        seoTitle: "Konverter PDF — Alat Lokal Browser | Henka Convert",
+        seoTitle: "Konverter PDF — Alat Lokal Browser | Kovert",
         seoDescription:
           "Ekspor halaman PDF ke gambar JPG, PNG, atau WebP atau ekstrak teks secara lokal di browser tanpa unggah file.",
       },
@@ -175,7 +175,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "Document Converter",
         description:
           "Convert between DOCX, Markdown, HTML, and plain text documents locally.",
-        seoTitle: "Document Converter — Local Browser Tool | Henka Convert",
+        seoTitle: "Document Converter — Local Browser Tool | Kovert",
         seoDescription:
           "Convert DOCX, Markdown, HTML, and TXT documents locally in your browser with no file uploads.",
       },
@@ -183,7 +183,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "Konverter Dokumen",
         description:
           "Ubah dokumen antara DOCX, Markdown, HTML, dan teks biasa secara lokal.",
-        seoTitle: "Konverter Dokumen — Alat Lokal Browser | Henka Convert",
+        seoTitle: "Konverter Dokumen — Alat Lokal Browser | Kovert",
         seoDescription:
           "Konversi dokumen DOCX, Markdown, HTML, dan TXT secara lokal di browser tanpa mengunggah file.",
       },
@@ -206,7 +206,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         description:
           "Convert CSV, Excel (XLSX/XLS), ODS, JSON, TSV, and HTML tables.",
         seoTitle:
-          "Spreadsheet & Data Converter — Local Browser Tool | Henka Convert",
+          "Spreadsheet & Data Converter — Local Browser Tool | Kovert",
         seoDescription:
           "Convert CSV, TSV, JSON, XLSX, XLS, ODS, and HTML tables locally in your browser.",
       },
@@ -215,7 +215,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         description:
           "Konversi CSV, Excel (XLSX/XLS), ODS, JSON, TSV, dan tabel HTML.",
         seoTitle:
-          "Konverter Tabel & Data — Alat Lokal Browser | Henka Convert",
+          "Konverter Tabel & Data — Alat Lokal Browser | Kovert",
         seoDescription:
           "Konversi CSV, TSV, JSON, XLSX, XLS, ODS, dan tabel HTML secara lokal di browser.",
       },
@@ -237,7 +237,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "Audio Converter",
         description:
           "Convert MP3, WAV, M4A, OGG, FLAC, AIFF, and WMA files on your device.",
-        seoTitle: "Audio Converter — Local Browser Tool | Henka Convert",
+        seoTitle: "Audio Converter — Local Browser Tool | Kovert",
         seoDescription:
           "Convert MP3, WAV, M4A, OGG, FLAC, AIFF, and WMA audio files locally in your browser.",
       },
@@ -245,7 +245,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "Konverter Audio",
         description:
           "Konversi file MP3, WAV, M4A, OGG, FLAC, AIFF, dan WMA di perangkat Anda.",
-        seoTitle: "Konverter Audio — Alat Lokal Browser | Henka Convert",
+        seoTitle: "Konverter Audio — Alat Lokal Browser | Kovert",
         seoDescription:
           "Konversi file audio MP3, WAV, M4A, OGG, FLAC, AIFF, dan WMA secara lokal di browser.",
       },
@@ -267,7 +267,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "Video Converter",
         description:
           "Convert short MP4, MOV, WebM, MKV, and AVI clips in a local worker.",
-        seoTitle: "Video Converter — Local Browser Tool | Henka Convert",
+        seoTitle: "Video Converter — Local Browser Tool | Kovert",
         seoDescription:
           "Convert MP4, MOV, WebM, MKV, AVI, and other short video clips locally in your browser.",
       },
@@ -275,7 +275,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "Konverter Video",
         description:
           "Konversi klip singkat MP4, MOV, WebM, MKV, dan AVI secara lokal.",
-        seoTitle: "Konverter Video — Alat Lokal Browser | Henka Convert",
+        seoTitle: "Konverter Video — Alat Lokal Browser | Kovert",
         seoDescription:
           "Konversi klip video MP4, MOV, WebM, MKV, AVI, dan format lainnya secara lokal di browser.",
       },
@@ -299,14 +299,14 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
       en: {
         title: "PDF to JPG",
         description: "Turn each page of a PDF document into a JPG image.",
-        seoTitle: "PDF to JPG Converter — Free & Local | Henka Convert",
+        seoTitle: "PDF to JPG Converter — Free & Local | Kovert",
         seoDescription:
           "Convert PDF pages to JPG images locally in your browser. Fast, private, and no file uploads.",
       },
       id: {
         title: "PDF ke JPG",
         description: "Ubah setiap halaman dokumen PDF menjadi gambar JPG.",
-        seoTitle: "Konverter PDF ke JPG — Gratis & Lokal | Henka Convert",
+        seoTitle: "Konverter PDF ke JPG — Gratis & Lokal | Kovert",
         seoDescription:
           "Ubah halaman PDF menjadi gambar JPG secara lokal di browser. Cepat, privat, tanpa unggah file.",
       },
@@ -328,14 +328,14 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
       en: {
         title: "PDF to PNG",
         description: "Export crisp lossless PNG images from every PDF page.",
-        seoTitle: "PDF to PNG Converter — Free & Local | Henka Convert",
+        seoTitle: "PDF to PNG Converter — Free & Local | Kovert",
         seoDescription:
           "Export PDF pages to lossless PNG images locally on your device with zero uploads.",
       },
       id: {
         title: "PDF ke PNG",
         description: "Ekspor gambar PNG tajam dari setiap halaman PDF.",
-        seoTitle: "Konverter PDF ke PNG — Gratis & Lokal | Henka Convert",
+        seoTitle: "Konverter PDF ke PNG — Gratis & Lokal | Kovert",
         seoDescription:
           "Ekspor halaman PDF menjadi gambar PNG tajam secara lokal di perangkat Anda tanpa unggah.",
       },
@@ -357,14 +357,14 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
       en: {
         title: "HEIC to JPG",
         description: "Convert iPhone HEIC and HEIF photos to standard JPG.",
-        seoTitle: "HEIC to JPG Converter — Free & Local | Henka Convert",
+        seoTitle: "HEIC to JPG Converter — Free & Local | Kovert",
         seoDescription:
           "Convert HEIC and HEIF photos to JPG locally in your browser without sending photos to a server.",
       },
       id: {
         title: "HEIC ke JPG",
         description: "Ubah foto HEIC dan HEIF dari iPhone menjadi JPG standar.",
-        seoTitle: "Konverter HEIC ke JPG — Gratis & Lokal | Henka Convert",
+        seoTitle: "Konverter HEIC ke JPG — Gratis & Lokal | Kovert",
         seoDescription:
           "Ubah foto HEIC dan HEIF menjadi JPG secara lokal di browser tanpa mengirim foto ke server.",
       },
@@ -387,7 +387,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "PNG to WebP",
         description:
           "Shrink PNG images into modern WebP files while keeping transparency.",
-        seoTitle: "PNG to WebP Converter — Free & Local | Henka Convert",
+        seoTitle: "PNG to WebP Converter — Free & Local | Kovert",
         seoDescription:
           "Convert PNG images to lightweight WebP files locally in your browser with transparency preserved.",
       },
@@ -395,7 +395,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "PNG ke WebP",
         description:
           "Perkecil gambar PNG menjadi WebP modern dengan transparansi tetap terjaga.",
-        seoTitle: "Konverter PNG ke WebP — Gratis & Lokal | Henka Convert",
+        seoTitle: "Konverter PNG ke WebP — Gratis & Lokal | Kovert",
         seoDescription:
           "Konversi gambar PNG ke WebP yang lebih ringan secara lokal di browser.",
       },
@@ -417,14 +417,14 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
       en: {
         title: "JPG to PNG",
         description: "Convert JPEG photos to lossless PNG files in seconds.",
-        seoTitle: "JPG to PNG Converter — Free & Local | Henka Convert",
+        seoTitle: "JPG to PNG Converter — Free & Local | Kovert",
         seoDescription:
           "Convert JPG and JPEG images to PNG format locally in your browser.",
       },
       id: {
         title: "JPG ke PNG",
         description: "Konversi foto JPEG ke format PNG secara instan.",
-        seoTitle: "Konverter JPG ke PNG — Gratis & Lokal | Henka Convert",
+        seoTitle: "Konverter JPG ke PNG — Gratis & Lokal | Kovert",
         seoDescription:
           "Konversi gambar JPG dan JPEG ke format PNG secara lokal di browser.",
       },
@@ -446,14 +446,14 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
       en: {
         title: "Image to PDF",
         description: "Wrap JPG, PNG, WebP, or HEIC images into PDF files.",
-        seoTitle: "Image to PDF Converter — Free & Local | Henka Convert",
+        seoTitle: "Image to PDF Converter — Free & Local | Kovert",
         seoDescription:
           "Convert JPG, PNG, WebP, and HEIC images into PDF documents locally on your device.",
       },
       id: {
         title: "Gambar ke PDF",
         description: "Ubah gambar JPG, PNG, WebP, atau HEIC menjadi file PDF.",
-        seoTitle: "Konverter Gambar ke PDF — Gratis & Lokal | Henka Convert",
+        seoTitle: "Konverter Gambar ke PDF — Gratis & Lokal | Kovert",
         seoDescription:
           "Konversi gambar JPG, PNG, WebP, dan HEIC menjadi dokumen PDF secara lokal di perangkat Anda.",
       },
@@ -477,7 +477,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "DOCX to Markdown",
         description:
           "Convert Word documents into clean Markdown text for docs and repos.",
-        seoTitle: "DOCX to Markdown Converter — Free & Local | Henka Convert",
+        seoTitle: "DOCX to Markdown Converter — Free & Local | Kovert",
         seoDescription:
           "Convert Microsoft Word DOCX documents into clean Markdown (.md) locally in your browser.",
       },
@@ -485,7 +485,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "DOCX ke Markdown",
         description:
           "Ubah dokumen Word menjadi teks Markdown bersih untuk dokumentasi.",
-        seoTitle: "Konverter DOCX ke Markdown — Gratis & Lokal | Henka Convert",
+        seoTitle: "Konverter DOCX ke Markdown — Gratis & Lokal | Kovert",
         seoDescription:
           "Ubah dokumen Word DOCX menjadi Markdown (.md) secara lokal di browser.",
       },
@@ -507,14 +507,14 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
       en: {
         title: "Markdown to DOCX",
         description: "Turn Markdown notes into editable Word (.docx) files.",
-        seoTitle: "Markdown to DOCX Converter — Free & Local | Henka Convert",
+        seoTitle: "Markdown to DOCX Converter — Free & Local | Kovert",
         seoDescription:
           "Convert Markdown (.md) files into Microsoft Word DOCX documents locally in your browser.",
       },
       id: {
         title: "Markdown ke DOCX",
         description: "Ubah catatan Markdown menjadi file Word (.docx).",
-        seoTitle: "Konverter Markdown ke DOCX — Gratis & Lokal | Henka Convert",
+        seoTitle: "Konverter Markdown ke DOCX — Gratis & Lokal | Kovert",
         seoDescription:
           "Konversi file Markdown (.md) menjadi dokumen Word DOCX secara lokal di browser.",
       },
@@ -536,14 +536,14 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
       en: {
         title: "CSV to XLSX",
         description: "Convert CSV files into formatted Excel (.xlsx) workbooks.",
-        seoTitle: "CSV to XLSX Converter — Free & Local | Henka Convert",
+        seoTitle: "CSV to XLSX Converter — Free & Local | Kovert",
         seoDescription:
           "Convert CSV files to Excel XLSX spreadsheets locally in your browser without uploading data.",
       },
       id: {
         title: "CSV ke XLSX",
         description: "Ubah file CSV menjadi workbook Excel (.xlsx).",
-        seoTitle: "Konverter CSV ke XLSX — Gratis & Lokal | Henka Convert",
+        seoTitle: "Konverter CSV ke XLSX — Gratis & Lokal | Kovert",
         seoDescription:
           "Konversi file CSV menjadi spreadsheet Excel XLSX secara lokal di browser tanpa unggah data.",
       },
@@ -566,14 +566,14 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
       en: {
         title: "XLSX to CSV",
         description: "Export any worksheet from an Excel file to plain CSV.",
-        seoTitle: "XLSX to CSV Converter — Free & Local | Henka Convert",
+        seoTitle: "XLSX to CSV Converter — Free & Local | Kovert",
         seoDescription:
           "Export Excel XLSX and XLS spreadsheets to CSV locally in your browser.",
       },
       id: {
         title: "XLSX ke CSV",
         description: "Ekspor sheet dari file Excel menjadi file CSV.",
-        seoTitle: "Konverter XLSX ke CSV — Gratis & Lokal | Henka Convert",
+        seoTitle: "Konverter XLSX ke CSV — Gratis & Lokal | Kovert",
         seoDescription:
           "Ekspor spreadsheet Excel XLSX dan XLS ke CSV secara lokal di browser.",
       },
@@ -596,7 +596,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "WAV to MP3",
         description:
           "Compress large WAV recordings into portable MP3 audio files.",
-        seoTitle: "WAV to MP3 Converter — Free & Local | Henka Convert",
+        seoTitle: "WAV to MP3 Converter — Free & Local | Kovert",
         seoDescription:
           "Convert WAV audio files to smaller MP3 files locally in your browser.",
       },
@@ -604,7 +604,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "WAV ke MP3",
         description:
           "Kompres rekaman WAV berukuran besar menjadi file audio MP3.",
-        seoTitle: "Konverter WAV ke MP3 — Gratis & Lokal | Henka Convert",
+        seoTitle: "Konverter WAV ke MP3 — Gratis & Lokal | Kovert",
         seoDescription:
           "Konversi file audio WAV menjadi MP3 yang lebih ringkas secara lokal di browser.",
       },
@@ -627,7 +627,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "MOV to MP4",
         description:
           "Convert QuickTime MOV clips into widely compatible MP4 videos.",
-        seoTitle: "MOV to MP4 Converter — Free & Local | Henka Convert",
+        seoTitle: "MOV to MP4 Converter — Free & Local | Kovert",
         seoDescription:
           "Convert QuickTime MOV video clips to MP4 locally in your browser.",
       },
@@ -635,7 +635,7 @@ export const CONVERTER_TOOLS: readonly ConverterTool[] = [
         title: "MOV ke MP4",
         description:
           "Konversi klip QuickTime MOV menjadi video MP4 yang kompatibel di semua perangkat.",
-        seoTitle: "Konverter MOV ke MP4 — Gratis & Lokal | Henka Convert",
+        seoTitle: "Konverter MOV ke MP4 — Gratis & Lokal | Kovert",
         seoDescription:
           "Konversi klip video QuickTime MOV ke MP4 secara lokal di browser.",
       },

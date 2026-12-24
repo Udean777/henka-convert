@@ -49,7 +49,7 @@ function createMediaWorker(kind: MediaKind): Worker {
   try {
     return new Worker(new URL("./worker.ts", import.meta.url), {
       type: "module",
-      name: `henka-${kind}-conversion`,
+      name: `kovert-${kind}-conversion`,
     });
   } catch {
     throw toConversionError(kind, "worker-unsupported");

@@ -43,7 +43,7 @@ export const siteChrome = {
 export const marketingCopy = {
   en: {
     home: {
-      metaTitle: "Henka Convert — A file lab that stays yours",
+      metaTitle: "Kovert — A file lab that stays yours",
       metaDescription:
         "Convert images, documents, tables, audio, and video in your browser. Your files stay on your device.",
       eyebrow: "A small file lab for everyday changes",
@@ -107,7 +107,7 @@ export const marketingCopy = {
       privacyLabel: "The local-first promise",
       privacyTitle: "Your file takes the short route.",
       privacyDescription:
-        "Conversion happens in your browser. Henka does not send your selected files to a conversion server. Audio and video tools are downloaded by your browser the first time you use them.",
+        "Conversion happens in your browser. Kovert does not send your selected files to a conversion server. Audio and video tools are downloaded by your browser the first time you use them.",
       privacyAction: "Read how file privacy works",
       faqLabel: "Before you start",
       faqTitle: "A few useful details.",
@@ -115,13 +115,13 @@ export const marketingCopy = {
       footerNote: "A local-first file lab. Printed with care.",
     },
     formats: {
-      metaTitle: "Supported formats | Henka Convert",
+      metaTitle: "Supported formats | Kovert",
       metaDescription:
-        "See which image, PDF, document, spreadsheet, audio, and video formats Henka Convert can process.",
+        "See which image, PDF, document, spreadsheet, audio, and video formats Kovert can process.",
       eyebrow: "The format drawer",
       title: "Know what goes in and what comes out.",
       description:
-        "Henka supports everyday formats across six tools. Some conversions have limits or keep only basic content; those notes are listed with each group.",
+        "Kovert supports everyday formats across six tools. Some conversions have limits or keep only basic content; those notes are listed with each group.",
       groups: [
         {
           eyebrow: "01 / IMAGE",
@@ -185,13 +185,13 @@ export const marketingCopy = {
       action: "Choose a format and convert",
     },
     help: {
-      metaTitle: "Help & common questions | Henka Convert",
+      metaTitle: "Help & common questions | Kovert",
       metaDescription:
         "Answers about local file conversion, supported formats, file limits, and common issues.",
       eyebrow: "Help desk, no ticket queue",
       title: "A few answers before the next try.",
       description:
-        "Quick notes on how Henka handles files, what it supports, and what to try when a conversion stops.",
+        "Quick notes on how Kovert handles files, what it supports, and what to try when a conversion stops.",
       questions: [
         {
           title: "Are my files uploaded?",
@@ -201,7 +201,7 @@ export const marketingCopy = {
         {
           title: "Which formats can I convert?",
           answer:
-            "Henka has tools for images, PDFs, documents, tables, audio, and video. The Formats page lists the input and output formats for each tool, including known limitations.",
+            "Kovert has tools for images, PDFs, documents, tables, audio, and video. The Formats page lists the input and output formats for each tool, including known limitations.",
         },
         {
           title: "Why did the conversion fail?",
@@ -216,7 +216,7 @@ export const marketingCopy = {
         {
           title: "Does a PDF scan become editable text?",
           answer:
-            "Only if the PDF already contains selectable text. Scanned pages need OCR, which Henka does not currently provide.",
+            "Only if the PDF already contains selectable text. Scanned pages need OCR, which Kovert does not currently provide.",
         },
         {
           title: "Will spreadsheets keep formulas and formatting?",
@@ -235,25 +235,25 @@ export const marketingCopy = {
         "A small test file can help tell whether the issue is the format, the file itself, or the device.",
     },
     privacy: {
-      metaTitle: "Privacy | Henka Convert",
+      metaTitle: "Privacy | Kovert",
       metaDescription:
-        "How Henka Convert processes files in your browser and what preferences it saves on your device.",
+        "How Kovert processes files in your browser and what preferences it saves on your device.",
       eyebrow: "Privacy, in plain language",
       title: "Your files stay in your browser.",
       description:
-        "Henka is designed to convert files on your device. There is no conversion upload endpoint in this app.",
+        "Kovert is designed to convert files on your device. There is no conversion upload endpoint in this app.",
       points: [
         {
           eyebrow: "01 / FILES",
           title: "Conversion is local",
           description:
-            "Selected files are processed by browser code and workers on your device. Henka does not send file contents to a conversion server.",
+            "Selected files are processed by browser code and workers on your device. Kovert does not send file contents to a conversion server.",
         },
         {
           eyebrow: "02 / PREFERENCES",
           title: "Only interface choices are saved",
           description:
-            "Henka stores your language and theme preferences in your browser's local storage. Those preferences are not file contents.",
+            "Kovert stores your language and theme preferences in your browser's local storage. Those preferences are not file contents.",
         },
         {
           eyebrow: "03 / MEDIA TOOLS",
@@ -273,13 +273,13 @@ export const marketingCopy = {
         "This page describes the current browser-only implementation. It is not legal advice. If the product adds analytics, accounts, or server-side processing, this page must be updated before those features launch.",
     },
     howItWorks: {
-      metaTitle: "How file conversion works | Henka Convert",
+      metaTitle: "How file conversion works | Kovert",
       metaDescription:
-        "See the steps behind a Henka conversion and what happens to your files in the browser.",
+        "See the steps behind a Kovert conversion and what happens to your files in the browser.",
       eyebrow: "From source to result",
       title: "A clear process, right in your browser.",
       description:
-        "Henka keeps the workflow short and the conversion close to your file. Choose what you need, check the output, then save it to your device.",
+        "Kovert keeps the workflow short and the conversion close to your file. Choose what you need, check the output, then save it to your device.",
       steps: [
         {
           eyebrow: "01 / CHOOSE",
@@ -313,13 +313,13 @@ export const marketingCopy = {
       convertAction: "Start a conversion",
     },
     about: {
-      metaTitle: "About Henka Convert",
+      metaTitle: "About Kovert",
       metaDescription:
-        "Meet Henka Convert, a small browser-based file lab built around useful tools and local processing.",
+        "Meet Kovert, a small browser-based file lab built around useful tools and local processing.",
       eyebrow: "About the file lab",
       title: "Useful tools, with a little print-room character.",
       description:
-        "Henka Convert is a browser-based file lab for everyday format changes. Its name nods to transformation; its visual language borrows from layered risograph prints.",
+        "Kovert is a browser-based file utility for everyday format changes. Simple, fast, and processed locally on your device.",
       principles: [
         {
           eyebrow: "01 / PRACTICAL",
@@ -345,7 +345,7 @@ export const marketingCopy = {
   },
   id: {
     home: {
-      metaTitle: "Henka Convert — Laboratorium file yang tetap milik Anda",
+      metaTitle: "Kovert — Laboratorium file yang tetap milik Anda",
       metaDescription:
         "Ubah gambar, dokumen, tabel, audio, dan video di browser. File tetap di perangkat Anda.",
       eyebrow: "Laboratorium file untuk kebutuhan sehari-hari",
@@ -407,7 +407,7 @@ export const marketingCopy = {
       privacyLabel: "Prinsip lokal-first",
       privacyTitle: "File Anda menempuh jalur yang singkat.",
       privacyDescription:
-        "Konversi berjalan di browser. Henka tidak mengirim file yang Anda pilih ke server konversi. Alat audio dan video diunduh oleh browser saat pertama kali digunakan.",
+        "Konversi berjalan di browser. Kovert tidak mengirim file yang Anda pilih ke server konversi. Alat audio dan video diunduh oleh browser saat pertama kali digunakan.",
       privacyAction: "Baca cara kerja privasi file",
       faqLabel: "Sebelum mulai",
       faqTitle: "Beberapa hal yang perlu diketahui.",
@@ -415,13 +415,13 @@ export const marketingCopy = {
       footerNote: "Lab file lokal. Dicetak dengan cermat.",
     },
     formats: {
-      metaTitle: "Format yang didukung | Henka Convert",
+      metaTitle: "Format yang didukung | Kovert",
       metaDescription:
-        "Lihat format gambar, PDF, dokumen, spreadsheet, audio, dan video yang dapat diproses Henka Convert.",
+        "Lihat format gambar, PDF, dokumen, spreadsheet, audio, dan video yang dapat diproses Kovert.",
       eyebrow: "Laci format",
       title: "Ketahui apa yang bisa masuk dan keluar.",
       description:
-        "Henka mendukung format sehari-hari dalam enam alat. Beberapa konversi memiliki batas atau hanya mempertahankan konten dasar; catatannya ada di tiap kelompok.",
+        "Kovert mendukung format sehari-hari dalam enam alat. Beberapa konversi memiliki batas atau hanya mempertahankan konten dasar; catatannya ada di tiap kelompok.",
       groups: [
         {
           eyebrow: "01 / GAMBAR",
@@ -485,13 +485,13 @@ export const marketingCopy = {
       action: "Pilih format dan mulai konversi",
     },
     help: {
-      metaTitle: "Bantuan & pertanyaan umum | Henka Convert",
+      metaTitle: "Bantuan & pertanyaan umum | Kovert",
       metaDescription:
         "Jawaban tentang konversi file lokal, format yang didukung, batas file, dan kendala umum.",
       eyebrow: "Meja bantuan, tanpa antrean tiket",
       title: "Beberapa jawaban sebelum mencoba lagi.",
       description:
-        "Catatan singkat tentang cara Henka menangani file, format yang didukung, dan langkah saat konversi terhenti.",
+        "Catatan singkat tentang cara Kovert menangani file, format yang didukung, dan langkah saat konversi terhenti.",
       questions: [
         {
           title: "Apakah file saya diunggah?",
@@ -501,7 +501,7 @@ export const marketingCopy = {
         {
           title: "Format apa yang bisa dikonversi?",
           answer:
-            "Henka memiliki alat untuk gambar, PDF, dokumen, tabel, audio, dan video. Halaman Format mencantumkan format masukan dan keluaran tiap alat, termasuk batasannya.",
+            "Kovert memiliki alat untuk gambar, PDF, dokumen, tabel, audio, dan video. Halaman Format mencantumkan format masukan dan keluaran tiap alat, termasuk batasannya.",
         },
         {
           title: "Mengapa konversi gagal?",
@@ -516,7 +516,7 @@ export const marketingCopy = {
         {
           title: "Apakah hasil pindai PDF menjadi teks yang bisa diedit?",
           answer:
-            "Hanya jika PDF tersebut sudah memiliki teks yang bisa dipilih. Halaman hasil pindai membutuhkan OCR, yang saat ini belum tersedia di Henka.",
+            "Hanya jika PDF tersebut sudah memiliki teks yang bisa dipilih. Halaman hasil pindai membutuhkan OCR, yang saat ini belum tersedia di Kovert.",
         },
         {
           title: "Apakah rumus dan format spreadsheet tetap ada?",
@@ -535,25 +535,25 @@ export const marketingCopy = {
         "File uji kecil membantu mengetahui apakah masalah berasal dari format, file, atau perangkat.",
     },
     privacy: {
-      metaTitle: "Privasi | Henka Convert",
+      metaTitle: "Privasi | Kovert",
       metaDescription:
-        "Cara Henka Convert memproses file di browser dan preferensi yang disimpan di perangkat Anda.",
+        "Cara Kovert memproses file di browser dan preferensi yang disimpan di perangkat Anda.",
       eyebrow: "Privasi, dengan bahasa sederhana",
       title: "File Anda tetap di browser.",
       description:
-        "Henka dirancang untuk mengonversi file di perangkat Anda. Aplikasi ini tidak memiliki endpoint unggah untuk konversi.",
+        "Kovert dirancang untuk mengonversi file di perangkat Anda. Aplikasi ini tidak memiliki endpoint unggah untuk konversi.",
       points: [
         {
           eyebrow: "01 / FILE",
           title: "Konversi berjalan lokal",
           description:
-            "File pilihan diproses oleh kode browser dan worker di perangkat Anda. Henka tidak mengirim isi file ke server konversi.",
+            "File pilihan diproses oleh kode browser dan worker di perangkat Anda. Kovert tidak mengirim isi file ke server konversi.",
         },
         {
           eyebrow: "02 / PREFERENSI",
           title: "Hanya pilihan antarmuka yang disimpan",
           description:
-            "Henka menyimpan bahasa dan tema di penyimpanan lokal browser. Preferensi tersebut bukan isi file.",
+            "Kovert menyimpan bahasa dan tema di penyimpanan lokal browser. Preferensi tersebut bukan isi file.",
         },
         {
           eyebrow: "03 / ALAT MEDIA",
@@ -573,13 +573,13 @@ export const marketingCopy = {
         "Halaman ini menjelaskan implementasi browser-only saat ini dan bukan nasihat hukum. Jika produk menambahkan analitik, akun, atau pemrosesan server, halaman ini perlu diperbarui sebelum fitur tersebut diluncurkan.",
     },
     howItWorks: {
-      metaTitle: "Cara kerja konversi file | Henka Convert",
+      metaTitle: "Cara kerja konversi file | Kovert",
       metaDescription:
-        "Lihat langkah konversi Henka dan cara file Anda diproses di browser.",
+        "Lihat langkah konversi Kovert dan cara file Anda diproses di browser.",
       eyebrow: "Dari file asal ke hasil",
       title: "Proses yang jelas, langsung di browser.",
       description:
-        "Henka membuat alurnya singkat dan proses konversi tetap dekat dengan file Anda. Pilih kebutuhan, periksa hasil, lalu simpan ke perangkat.",
+        "Kovert membuat alurnya singkat dan proses konversi tetap dekat dengan file Anda. Pilih kebutuhan, periksa hasil, lalu simpan ke perangkat.",
       steps: [
         {
           eyebrow: "01 / PILIH",
@@ -613,13 +613,13 @@ export const marketingCopy = {
       convertAction: "Mulai konversi",
     },
     about: {
-      metaTitle: "Tentang Henka Convert",
+      metaTitle: "Tentang Kovert",
       metaDescription:
-        "Kenali Henka Convert, lab file kecil di browser dengan alat praktis dan pemrosesan lokal.",
+        "Kenali Kovert, lab file kecil di browser dengan alat praktis dan pemrosesan lokal.",
       eyebrow: "Tentang lab file",
       title: "Alat yang berguna, dengan karakter ruang cetak.",
       description:
-        "Henka Convert adalah lab file berbasis browser untuk mengubah format sehari-hari. Namanya merujuk pada perubahan; bahasa visualnya mengambil inspirasi dari cetak risograph berlapis.",
+        "Kovert adalah utilitas file berbasis browser untuk mengubah format sehari-hari. Ringkas, cepat, dan diproses secara lokal di perangkat Anda.",
       principles: [
         {
           eyebrow: "01 / PRAKTIS",

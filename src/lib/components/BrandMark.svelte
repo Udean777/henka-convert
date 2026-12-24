@@ -19,7 +19,7 @@
 >
   <rect width="32" height="32" rx="8" fill="var(--primary)" />
   <path
-    d="M9.5 8.5H13.5V14.25H18.5V8.5H22.5V23.5H18.5V17.75H13.5V23.5H9.5V8.5Z"
+    d="M9.5 8H13.3V24H9.5V8ZM13.3 15.8L19.6 8H24L17.4 15.9L24.2 24H19.6L13.3 16.2V15.8Z"
     fill="var(--primary-foreground)"
   />
 </svg>
