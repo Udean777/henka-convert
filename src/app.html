@@ -3,15 +3,27 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="only light" />
+    <meta name="darkreader-lock" />
     <script>
       try {
-        const theme = localStorage.getItem("henka-theme");
-        const language = localStorage.getItem("henka-language");
+        const theme = localStorage.getItem("kovert-theme");
+        const language = localStorage.getItem("kovert-language");
         const prefersDark = window.matchMedia(
           "(prefers-color-scheme: dark)",
         ).matches;
-        if (theme === "dark" || (theme !== "light" && prefersDark)) {
-          document.documentElement.classList.add("dark");
+        const isDark =
+          theme === "dark" || (theme === "system" && prefersDark);
+        document.documentElement.classList.toggle("dark", isDark);
+        document.documentElement.dataset.theme = isDark ? "dark" : "light";
+        const colorSchemeMeta = document.querySelector(
+          'meta[name="color-scheme"]',
+        );
+        if (colorSchemeMeta) {
+          colorSchemeMeta.setAttribute(
+            "content",
+            isDark ? "only dark" : "only light",
+          );
         }
         if (language === "id" || language === "en") {
           document.documentElement.lang = language;

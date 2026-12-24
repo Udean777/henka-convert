@@ -1,5 +1,6 @@
 <script lang="ts">
   import { getContext } from "svelte";
+  import { ArrowRight, ChevronDown } from "@lucide/svelte";
   import SeoHead from "$lib/components/SeoHead.svelte";
   import PageIntro from "$lib/features/marketing/ui/PageIntro.svelte";
   import { marketingCopy } from "$lib/features/marketing/content";
@@ -19,63 +20,67 @@
   language={preferences.language}
 />
 
-<main
-  class="page-main mx-auto w-full max-w-[1240px] flex-1 pb-[clamp(3rem,8vw,7rem)]"
->
+<main class="mx-auto w-full max-w-4xl flex-1 px-4 pb-16 sm:px-6 sm:pb-20">
   <PageIntro
     eyebrow={text.eyebrow}
     title={text.title}
     description={text.description}
   />
 
-  <section class="border-t border-ink" aria-label={text.eyebrow}>
-    {#each text.questions as question, index (question.title)}
-      <details
-        class="group border-b border-rule py-[1.15rem]"
-        open={index === 0}
-      >
-        <summary
-          class="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-[clamp(1.15rem,2.4vw,1.55rem)] font-bold tracking-[-0.025em] text-ink marker:hidden"
-        >
-          <span>{question.title}</span>
-          <span
-            class="grid size-8 shrink-0 place-items-center bg-riso-blue font-sans text-[1.3rem] text-accent-foreground transition-transform duration-150 group-open:rotate-45"
-            aria-hidden="true">+</span
+  <section
+    class="overflow-hidden rounded-xl border border-border bg-surface shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.03)]"
+    aria-label={text.eyebrow}
+  >
+    <div class="divide-y divide-border">
+      {#each text.questions as question, index (question.title)}
+        <details class="group" open={index === 0}>
+          <summary
+            class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-base font-bold text-text-primary transition-colors duration-150 hover:bg-surface-subtle marker:hidden sm:px-6 sm:py-5"
           >
-        </summary>
-        <p
-          class="mt-4 mr-14 max-w-[54rem] text-[0.98rem] leading-[1.7] text-ink-muted"
-        >
-          {question.answer}
-        </p>
-      </details>
-    {/each}
+            <span>{question.title}</span>
+            <span
+              class="grid size-8 shrink-0 place-items-center rounded-lg bg-surface-subtle text-text-muted transition-transform duration-150 group-open:rotate-180 group-open:bg-primary-soft group-open:text-primary-hover"
+              aria-hidden="true"
+            >
+              <ChevronDown size={16} />
+            </span>
+          </summary>
+          <p
+            class="m-0 px-5 pt-0 pb-5 text-sm leading-relaxed text-text-muted sm:px-6 sm:text-base sm:leading-7"
+          >
+            {question.answer}
+          </p>
+        </details>
+      {/each}
+    </div>
   </section>
 
   <aside
-    class="mt-12 flex items-center justify-between gap-8 border border-ink bg-paper-raised p-[clamp(1.25rem,4vw,2.5rem)] shadow-[6px_6px_0_var(--riso-pink)] max-[680px]:flex-col max-[680px]:items-start"
+    class="mt-8 flex flex-col justify-between gap-6 rounded-xl border border-border bg-surface p-6 shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.03)] sm:flex-row sm:items-center sm:p-8"
   >
     <div>
       <p
-        class="mb-3 text-[0.68rem] font-extrabold tracking-[0.14em] text-riso-blue uppercase"
+        class="m-0 text-xs font-bold tracking-wider text-primary-hover uppercase"
       >
         {text.contactLabel}
       </p>
       <h2
-        class="m-0 max-w-[24ch] font-display text-[clamp(1.6rem,3vw,2.5rem)] tracking-[-0.05em]"
+        class="mt-1.5 mb-0 text-xl font-bold tracking-[-0.02em] text-text-primary"
       >
         {text.contactTitle}
       </h2>
-      <p class="max-w-[42rem] leading-[1.6] text-ink-muted">
+      <p class="mt-2 mb-0 max-w-xl text-sm leading-6 text-text-muted">
         {text.contactDescription}
       </p>
     </div>
     <a
-      class="inline-flex min-h-12 shrink-0 items-center gap-3 border border-ink bg-riso-pink px-4 py-[0.7rem] font-extrabold text-[#201e1e] no-underline shadow-[4px_4px_0_var(--ink)]"
-      href="/convert"
+      class="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-primary-control px-6 py-3 text-sm font-bold text-primary-foreground no-underline shadow-[0_4px_14px_rgba(2,132,199,0.28)] transition-colors duration-150 hover:bg-primary"
+      href="/"
     >
-      {preferences.language === "id" ? "Buka konverter" : "Open converter"}
-      <span aria-hidden="true">↗</span>
+      <span>
+        {preferences.language === "id" ? "Buka konverter" : "Open converter"}
+      </span>
+      <ArrowRight size={16} aria-hidden="true" />
     </a>
   </aside>
 </main>

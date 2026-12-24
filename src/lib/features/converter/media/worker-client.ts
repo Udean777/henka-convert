@@ -1,12 +1,13 @@
 import { AudioConversionError } from "../audio/errors";
 import { VideoConversionError } from "../video/errors";
 import type { AudioFormat, AudioConversionErrorCode } from "../audio/types";
+import type { ConversionStage } from "../shared/types";
 import type { VideoFormat, VideoConversionErrorCode } from "../video/types";
 
 type MediaKind = "audio" | "video";
 type MediaFormat = AudioFormat | VideoFormat;
 type WorkerResponse =
-  | { type: "progress"; progress: number }
+  | { type: "progress"; progress: number; stage?: ConversionStage }
   | { type: "result"; buffer: ArrayBuffer }
   | { type: "error"; code: string };
 
@@ -14,7 +15,7 @@ export function convertMediaInWorker(
   kind: MediaKind,
   file: File,
   target: MediaFormat,
-  onProgress: (progress: number) => void,
+  onProgress: (progress: number, stage?: ConversionStage) => void,
 ): Promise<Blob> {
   const worker = createMediaWorker(kind);
   return new Promise((resolve, reject) => {
@@ -22,7 +23,7 @@ export function convertMediaInWorker(
     worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
       const response = event.data;
       if (response.type === "progress") {
-        onProgress(response.progress);
+        onProgress(response.progress, response.stage);
       } else if (response.type === "result") {
         finish();
         resolve(new Blob([response.buffer], { type: target }));
@@ -48,7 +49,7 @@ function createMediaWorker(kind: MediaKind): Worker {
   try {
     return new Worker(new URL("./worker.ts", import.meta.url), {
       type: "module",
-      name: `henka-${kind}-conversion`,
+      name: `kovert-${kind}-conversion`,
     });
   } catch {
     throw toConversionError(kind, "worker-unsupported");

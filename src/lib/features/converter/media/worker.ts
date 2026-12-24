@@ -1,6 +1,5 @@
 import { FFmpeg } from "@ffmpeg/ffmpeg";
 import coreUrl from "@ffmpeg/core?url";
-import wasmUrl from "@ffmpeg/core/wasm?url";
 import { getAudioFormatFromFilename } from "../audio/formats";
 import { getVideoFormatFromFilename } from "../video/formats";
 import type { AudioFormat } from "../audio/types";
@@ -15,6 +14,7 @@ import {
   MAX_VIDEO_INPUT_PIXELS,
   MAX_VIDEO_OUTPUT_BYTES,
 } from "../shared/limits";
+import type { ConversionStage } from "../shared/types";
 import {
   getAudioOutputArguments,
   getOutputExtension,
@@ -55,8 +55,25 @@ workerScope.onmessage = (event) => {
   void convert(event.data);
 };
 
+async function loadFfmpegWasmUrl(): Promise<string> {
+  const parts = await Promise.all(
+    [
+      "/ffmpeg/ffmpeg-core.wasm.part0",
+      "/ffmpeg/ffmpeg-core.wasm.part1",
+    ].map(async (url) => {
+      const response = await fetch(url);
+      if (!response.ok) {
+        throw new Error(`Failed to fetch ${url}: ${response.status}`);
+      }
+      return response.arrayBuffer();
+    }),
+  );
+  return URL.createObjectURL(new Blob(parts, { type: "application/wasm" }));
+}
+
 async function convert({ file, kind, target }: Request) {
   const ffmpeg = new FFmpeg();
+  let wasmBlobUrl: string | undefined;
   try {
     assertInputSize(file, kind);
     const sourceFormat =
@@ -65,8 +82,18 @@ async function convert({ file, kind, target }: Request) {
         : getVideoFormatFromFilename(file.name);
     if (!sourceFormat) throw mediaError("input-unsupported");
 
-    workerScope.postMessage({ type: "progress", progress: 2 });
-    await ffmpeg.load({ coreURL: coreUrl, wasmURL: wasmUrl });
+    workerScope.postMessage({
+      type: "progress",
+      progress: 2,
+      stage: "preparing" satisfies ConversionStage,
+    });
+    wasmBlobUrl = await loadFfmpegWasmUrl();
+    await ffmpeg.load({ coreURL: coreUrl, wasmURL: wasmBlobUrl });
+    workerScope.postMessage({
+      type: "progress",
+      progress: 3,
+      stage: "converting" satisfies ConversionStage,
+    });
     const sourcePath = `/input${extensionFromName(file.name)}`;
     const outputPath = `/output${getOutputExtension(target)}`;
     await ffmpeg.writeFile(
@@ -98,10 +125,15 @@ async function convert({ file, kind, target }: Request) {
       workerScope.postMessage({
         type: "progress",
         progress: Math.min(97, Math.max(3, Math.round(progress * 94) + 3)),
+        stage: "converting" satisfies ConversionStage,
       });
     };
     ffmpeg.on("progress", progressListener);
-    workerScope.postMessage({ type: "progress", progress: 3 });
+    workerScope.postMessage({
+      type: "progress",
+      progress: 3,
+      stage: "converting" satisfies ConversionStage,
+    });
 
     const exitCode = await ffmpeg.exec(
       getCommand(kind, target, sourcePath, outputPath, Boolean(audioStream)),
@@ -130,6 +162,7 @@ async function convert({ file, kind, target }: Request) {
     });
   } finally {
     if (ffmpeg.loaded) ffmpeg.terminate();
+    if (wasmBlobUrl) URL.revokeObjectURL(wasmBlobUrl);
   }
 }
 

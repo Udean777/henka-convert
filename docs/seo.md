@@ -1,6 +1,6 @@
 # SEO and public asset placement
 
-The public origin is `https://henka-convert.vercel.app`, defined once in
+The public origin is `https://kovert.pages.dev`, defined once in
 `src/lib/seo/site.ts`. Change it there if the production domain changes. The
 origin is used to build canonical URLs, social image URLs, JSON-LD, and the
 prerendered sitemap.
@@ -30,11 +30,11 @@ until each language has a stable, separately crawlable URL.
 Crawler-facing assets live in `static/` so they have stable root-relative URLs
 and are copied unchanged by SvelteKit's static adapter:
 
-- `/brand/henka-folded-ribbon.webp`: transparent brand mark used in the app header.
+- `/favicon.svg`: SVG brand mark (`K`).
 - `/favicon.webp` and `/favicon-32.webp`: browser icons.
 - `/apple-touch-icon.webp`: iOS home-screen icon.
 - `/icons/*.webp`: installable app icons referenced by `/site.webmanifest`.
-- `/images/henka-convert-og.webp`: 1200 × 630 image for Open Graph and Twitter Cards. The `?v=2` URL version refreshes social-platform caches when the artwork changes.
+- `/images/kovert-og.webp`: 1200 × 630 image for Open Graph and Twitter Cards. The `?v=3` URL version refreshes social-platform caches when the artwork changes.
 
 All production image assets use WebP. This reduces transfer size but can limit
 favicon discovery in Google Search and Apple Home Screen icon recognition,

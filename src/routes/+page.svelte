@@ -1,165 +1,168 @@
 <script lang="ts">
   import { getContext } from "svelte";
+  import { ArrowRight, ShieldCheck } from "@lucide/svelte";
   import SeoHead from "$lib/components/SeoHead.svelte";
-  import PageIntro from "$lib/features/marketing/ui/PageIntro.svelte";
-  import InfoCards from "$lib/features/marketing/ui/InfoCards.svelte";
-  import HeroPrintArtwork from "$lib/features/marketing/ui/HeroPrintArtwork.svelte";
-  import { marketingCopy } from "$lib/features/marketing/content";
+  import ToolIcon from "$lib/features/converter/ui/ToolIcon.svelte";
+  import {
+    CORE_TOOLS,
+    SHORTCUT_TOOLS,
+    TOOL_CATEGORIES,
+    TOOL_CATEGORY_MAP,
+    getToolsByCategory,
+    type ConverterTool,
+    type ToolCategoryId,
+  } from "$lib/features/converter/catalog";
+  import { messages } from "$lib/i18n/messages";
   import {
     PREFERENCES_CONTEXT,
     type Preferences,
   } from "$lib/features/preferences/preferences-context";
 
   const preferences = getContext<Preferences>(PREFERENCES_CONTEXT);
-  const text = $derived(marketingCopy[preferences.language].home);
+  const text = $derived(messages[preferences.language]);
+
+  let activeCategory = $state<ToolCategoryId | "all">("all");
+
+  const filteredTools = $derived(getToolsByCategory(activeCategory));
 </script>
 
 <SeoHead
-  title={text.metaTitle}
-  description={text.metaDescription}
+  title={text.seoTitle}
+  description={text.seoDescription}
   path="/"
   language={preferences.language}
   website
 />
 
+{#snippet toolCard(tool: ConverterTool)}
+  {@const category = TOOL_CATEGORY_MAP[tool.category]}
+  {@const copy = tool.copy[preferences.language]}
+  <a
+    href={`/tool/${tool.slug}`}
+    class="group flex flex-col rounded-xl border border-border bg-surface p-5 text-left no-underline shadow-[0_1px_2px_rgba(0,0,0,0.04),0_4px_12px_rgba(0,0,0,0.03)] transition-colors duration-150 hover:border-primary/60"
+  >
+    <div class="flex items-start justify-between gap-3">
+      <span
+        class="grid size-11 shrink-0 place-items-center rounded-xl {category.badgeClass}"
+      >
+        <ToolIcon icon={tool.icon} size={22} />
+      </span>
+      <ArrowRight
+        size={16}
+        aria-hidden="true"
+        class="mt-1 shrink-0 text-text-muted/50 transition-colors duration-150 group-hover:text-primary"
+      />
+    </div>
+    <h3
+      class="mt-4 mb-0 text-base font-bold text-text-primary transition-colors duration-150 group-hover:text-primary-hover"
+    >
+      {copy.title}
+    </h3>
+    <p class="mt-1.5 mb-0 text-sm leading-relaxed text-text-muted">
+      {copy.description}
+    </p>
+  </a>
+{/snippet}
+
 <main
-  class="page-main mx-auto w-full max-w-[1240px] flex-1 pb-[clamp(3rem,8vw,7rem)]"
+  class="mx-auto w-full max-w-6xl flex-1 px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-20"
 >
-  <section
-    class="grid grid-cols-[minmax(0,1.2fr)_minmax(260px,0.8fr)] items-center gap-[clamp(2rem,7vw,7rem)] pt-[clamp(3.5rem,8vw,7.5rem)] pb-[clamp(4rem,9vw,8rem)] max-[760px]:grid-cols-1 max-[760px]:gap-7 max-[520px]:pt-10 max-[520px]:pb-14"
-    aria-labelledby="home-title"
+  <header class="mx-auto max-w-3xl text-center" aria-labelledby="page-title">
+    <div class="mb-4 flex justify-center">
+      <span
+        class="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3.5 py-1 text-xs font-semibold text-text-muted"
+      >
+        <ShieldCheck size={14} class="text-primary" aria-hidden="true" />
+        <span>{text.localBadge}</span>
+      </span>
+    </div>
+
+    <h1
+      id="page-title"
+      class="m-0 text-[clamp(1.75rem,3.5vw,2.5rem)] font-extrabold leading-[1.15] tracking-[-0.025em] text-text-primary"
+    >
+      {text.directoryTitle}
+    </h1>
+    <p
+      class="mx-auto mt-3 mb-0 max-w-2xl text-sm leading-6 text-text-muted sm:text-base"
+    >
+      {text.directorySubtitle}
+    </p>
+  </header>
+
+  <div
+    class="mt-8 flex flex-wrap items-center justify-center gap-2"
+    role="group"
+    aria-label={text.conversionType}
   >
-    <div class="max-w-[700px]">
-      <p
-        class="mb-4 text-[0.72rem] font-extrabold tracking-[0.15em] text-riso-blue uppercase"
+    <button
+      type="button"
+      aria-pressed={activeCategory === "all"}
+      onclick={() => (activeCategory = "all")}
+      class="inline-flex min-h-10 cursor-pointer items-center rounded-full border px-4 text-sm font-semibold transition-colors duration-150 {activeCategory ===
+      'all'
+        ? 'border-primary-control bg-primary-control text-primary-foreground'
+        : 'border-border bg-surface text-text-muted hover:border-primary/40 hover:text-text-primary'}"
+    >
+      {text.filterAll}
+    </button>
+
+    {#each TOOL_CATEGORIES as category (category.id)}
+      <button
+        type="button"
+        aria-pressed={activeCategory === category.id}
+        onclick={() => (activeCategory = category.id)}
+        class="inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors duration-150 {activeCategory ===
+        category.id
+          ? 'border-primary-control bg-primary-control text-primary-foreground'
+          : 'border-border bg-surface text-text-muted hover:border-primary/40 hover:text-text-primary'}"
       >
-        {text.eyebrow}
-      </p>
-      <h1
-        id="home-title"
-        class="m-0 max-w-[12ch] font-display text-[clamp(3.3rem,7.5vw,7rem)] leading-[0.91] tracking-[-0.085em] max-[520px]:text-[clamp(2.85rem,13.5vw,4.25rem)]"
+        <ToolIcon icon={category.icon} size={15} />
+        <span>{category.label[preferences.language]}</span>
+      </button>
+    {/each}
+  </div>
+
+  {#if activeCategory === "all"}
+    <section class="mt-10" aria-labelledby="core-tools-heading">
+      <h2
+        id="core-tools-heading"
+        class="mb-4 text-sm font-bold tracking-wide text-text-muted uppercase"
       >
-        {text.title}
-      </h1>
-      <p
-        class="mt-6 max-w-[39rem] text-[clamp(1rem,1.5vw,1.2rem)] leading-[1.7] text-ink-muted"
-      >
-        {text.description}
-      </p>
-      <div class="mt-8 flex flex-wrap items-center gap-5">
-        <a
-          class="inline-flex min-h-12 items-center justify-center border border-ink bg-riso-pink px-4 py-[0.7rem] font-extrabold text-[#201e1e] no-underline shadow-[4px_4px_0_var(--ink)] transition-transform duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5"
-          href="/convert">{text.primaryAction}</a
-        >
-        <a
-          class="text-[0.9rem] font-bold text-ink underline decoration-riso-pink decoration-2 underline-offset-[0.28em]"
-          href="/formats">{text.secondaryAction}</a
-        >
+        {text.coreConvertersHeading}
+      </h2>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {#each CORE_TOOLS as tool (tool.slug)}
+          {@render toolCard(tool)}
+        {/each}
       </div>
-    </div>
+    </section>
 
-    <div
-      class="aspect-[9/8] w-[min(100%,340px)] justify-self-center max-[760px]:w-[min(82vw,340px)]"
-    >
-      <HeroPrintArtwork />
-    </div>
-  </section>
-
-  <section
-    class="border-t border-rule py-[clamp(2.5rem,6vw,5rem)]"
-    aria-labelledby="workbench-title"
-  >
-    <div class="mb-8 max-w-[760px]">
-      <p
-        class="mb-4 text-[0.72rem] font-extrabold tracking-[0.15em] text-riso-blue uppercase"
-      >
-        {text.workbenchLabel}
-      </p>
+    <section class="mt-12" aria-labelledby="shortcut-tools-heading">
       <h2
-        id="workbench-title"
-        class="m-0 max-w-[20ch] font-display text-[clamp(2rem,4vw,3.8rem)] leading-none tracking-[-0.065em]"
+        id="shortcut-tools-heading"
+        class="mb-4 text-sm font-bold tracking-wide text-text-muted uppercase"
       >
-        {text.workbenchTitle}
+        {text.popularShortcutsHeading}
       </h2>
-      <p class="mt-4 max-w-[42rem] text-base leading-[1.7] text-ink-muted">
-        {text.workbenchDescription}
-      </p>
-    </div>
-    <InfoCards cards={text.categories} />
-    <a
-      class="mt-6 inline-flex min-h-12 items-center justify-center border border-ink bg-paper-raised px-4 py-[0.7rem] font-extrabold text-ink no-underline shadow-[3px_3px_0_var(--riso-blue)] transition-transform duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5"
-      href="/convert">{text.primaryAction}</a
+      <div
+        class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
+      >
+        {#each SHORTCUT_TOOLS as tool (tool.slug)}
+          {@render toolCard(tool)}
+        {/each}
+      </div>
+    </section>
+  {:else}
+    <section
+      class="mt-10"
+      aria-label={TOOL_CATEGORY_MAP[activeCategory].label[preferences.language]}
     >
-  </section>
-
-  <section class="py-[clamp(2.5rem,6vw,5rem)]" aria-labelledby="steps-title">
-    <div class="mb-8 max-w-[640px]">
-      <p
-        class="mb-4 text-[0.72rem] font-extrabold tracking-[0.15em] text-riso-blue uppercase"
-      >
-        {text.stepsLabel}
-      </p>
-      <h2
-        id="steps-title"
-        class="m-0 max-w-[20ch] font-display text-[clamp(2rem,4vw,3.8rem)] leading-none tracking-[-0.065em]"
-      >
-        {text.stepsTitle}
-      </h2>
-    </div>
-    <InfoCards cards={text.steps} />
-  </section>
-
-  <section
-    class="grid grid-cols-[auto_1fr] items-center gap-[clamp(1.5rem,5vw,4rem)] border border-ink bg-paper-raised p-[clamp(1.5rem,5vw,3.5rem)] shadow-[8px_8px_0_var(--riso-pink)] max-[760px]:grid-cols-1 max-[520px]:shadow-[5px_5px_0_var(--riso-pink)]"
-    aria-labelledby="privacy-title"
-  >
-    <div
-      class="grid aspect-square w-[clamp(100px,16vw,170px)] place-items-center rounded-full border-2 border-ink bg-riso-blue text-center font-display text-[clamp(1rem,2vw,1.6rem)] leading-[1.05] font-extrabold text-accent-foreground outline outline-1 outline-ink outline-offset-[5px] rotate-[-9deg]"
-      aria-hidden="true"
-    >
-      LOCAL<br />FIRST
-    </div>
-    <div>
-      <p
-        class="mb-4 text-[0.72rem] font-extrabold tracking-[0.15em] text-riso-blue uppercase"
-      >
-        {text.privacyLabel}
-      </p>
-      <h2
-        id="privacy-title"
-        class="m-0 max-w-[16ch] font-display text-[clamp(2rem,4vw,3.8rem)] leading-none tracking-[-0.065em]"
-      >
-        {text.privacyTitle}
-      </h2>
-      <p class="mt-4 max-w-[42rem] text-base leading-[1.7] text-ink-muted">
-        {text.privacyDescription}
-      </p>
-      <a
-        class="mt-3 inline-block text-[0.9rem] font-bold text-ink underline decoration-riso-pink decoration-2 underline-offset-[0.28em]"
-        href="/privacy">{text.privacyAction}</a
-      >
-    </div>
-  </section>
-
-  <section
-    class="flex items-end justify-between gap-6 pt-[clamp(3rem,7vw,6rem)] max-[520px]:flex-col max-[520px]:items-start"
-    aria-label={text.faqLabel}
-  >
-    <div>
-      <p
-        class="mb-4 text-[0.72rem] font-extrabold tracking-[0.15em] text-riso-blue uppercase"
-      >
-        {text.faqLabel}
-      </p>
-      <h2
-        class="m-0 max-w-[20ch] font-display text-[clamp(1.8rem,3.5vw,3rem)] leading-none tracking-[-0.065em]"
-      >
-        {text.faqTitle}
-      </h2>
-    </div>
-    <a
-      class="inline-flex min-h-12 items-center justify-center border border-ink bg-paper-raised px-4 py-[0.7rem] font-extrabold text-ink no-underline shadow-[3px_3px_0_var(--riso-blue)] transition-transform duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5"
-      href="/help">{text.faqLink}</a
-    >
-  </section>
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {#each filteredTools as tool (tool.slug)}
+          {@render toolCard(tool)}
+        {/each}
+      </div>
+    </section>
+  {/if}
 </main>
