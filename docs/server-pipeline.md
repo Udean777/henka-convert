@@ -165,6 +165,13 @@ and matched expected page counts/text: DOCX 3 pages (19,470 bytes), PPTX 3
 pages (10,351 bytes), and XLSX 2 pages (16,412 bytes). The local test stack and
 temporary fixture/config files were removed after verification.
 
+The same local-only UI stack also passed the Phase 6 PDF flows. Compress PDF
+completed with the Ebook preset and returned `already_compact` for the 710-byte
+fixture; the downloaded PDF passed `qpdf --check`. Protect PDF completed with a
+1,560-byte output; `qpdf` accepted the test password and rejected a wrong one.
+Both jobs completed in one attempt with no stored error. The Protect PDF
+password was handled by the local Worker and was not included in the job row.
+
 ## Phase 7 staging smoke status
 
 On 2026-12-26 WIB, a bounded staging smoke test temporarily enabled
