@@ -382,15 +382,20 @@ async function jobStatus(job: JobRow) {
 
 async function markFailed(env: Env, job: JobRow, code: string, computeSeconds = 0) {
   const now = Math.floor(Date.now() / 1000);
-  await env.DB.prepare(
-    "UPDATE jobs SET state = 'failed', error_code = ?2, actual_compute_seconds = ?3, updated_at = ?4 WHERE id = ?1 AND state <> 'completed'",
+  const changed = await env.DB.prepare(
+    "UPDATE jobs SET state = 'failed', error_code = ?2, actual_compute_seconds = ?3, updated_at = ?4 WHERE id = ?1 AND state NOT IN ('completed', 'deleted', 'cleanup_pending')",
   ).bind(job.id, code, computeSeconds, now).run();
+  if (changed.meta.changes !== 1) return;
+  await env.JOBS.delete([
+    job.input_key,
+    ...(job.output_key ? [job.output_key] : []),
+    ...(job.tool === "protect-pdf" ? [passwordKeyForJob(job.id)] : []),
+  ]).catch(() => undefined);
   await gateCall(env, "reconcile", {
     jobId: job.id,
     actualComputeSeconds: computeSeconds,
     actualEgressBytes: 0,
   });
-  if (job.tool === "protect-pdf") await env.JOBS.delete(passwordKeyForJob(job.id)).catch(() => undefined);
 }
 
 async function createJob(request: Request, env: Env): Promise<Response> {
@@ -651,7 +656,7 @@ async function deleteJob(env: Env, job: JobRow): Promise<Response> {
     await gateCall(env, "release", { jobId: job.id });
     return json({ version: 1, jobId: job.id, state: "deleted" });
   } catch {
-    await env.DB.prepare("UPDATE jobs SET state='cleanup_pending', updated_at=?2 WHERE id=?1")
+    await env.DB.prepare("UPDATE jobs SET state='cleanup_pending', updated_at=?2, error_code=NULL WHERE id=?1")
       .bind(job.id, Math.floor(Date.now() / 1000)).run();
     return json({ error: { code: "CLEANUP_PENDING" } }, 202);
   }
@@ -855,21 +860,27 @@ async function processMessage(env: Env, message: JobMessage): Promise<void> {
 async function processDeadLetter(env: Env, message: JobMessage) {
   if (message.version !== 1 || !/^[0-9a-f-]{36}$/u.test(message.jobId)) return;
   const job = await getJob(env, message.jobId);
-  if (!job || job.state === "completed" || job.state === "deleted") return;
-  await env.JOBS.delete(job.input_key).catch(() => undefined);
+  if (!job || ["completed", "deleted", "cleanup_pending"].includes(job.state)) return;
   await markFailed(env, job, "RETRY_EXHAUSTED", job.actual_compute_seconds);
-  if (job.tool === "protect-pdf") await env.JOBS.delete(passwordKeyForJob(job.id)).catch(() => undefined);
 }
 
 async function cleanupExpired(env: Env) {
   const now = Math.floor(Date.now() / 1000);
   const result = await env.DB.prepare(
-    `SELECT * FROM jobs WHERE expires_at <= ?1 OR state = 'cleanup_pending'
+    `SELECT * FROM jobs WHERE expires_at <= ?1 OR state IN ('cleanup_pending', 'failed')
       OR (state='completed' AND error_code='INPUT_CLEANUP_PENDING')
       OR (state='processing' AND updated_at < ?2) LIMIT 50`,
   ).bind(now, now - 600).all<JobRow>();
   for (const job of result.results) {
     try {
+      if (job.state === "failed" && job.expires_at > now) {
+        await env.JOBS.delete([
+          job.input_key,
+          ...(job.output_key ? [job.output_key] : []),
+          ...(job.tool === "protect-pdf" ? [passwordKeyForJob(job.id)] : []),
+        ]);
+        continue;
+      }
       if (job.state === "completed" && job.error_code === "INPUT_CLEANUP_PENDING" && job.expires_at > now) {
         await env.JOBS.delete(job.input_key);
         await env.DB.prepare("UPDATE jobs SET error_code=NULL, updated_at=?2 WHERE id=?1")
@@ -881,6 +892,7 @@ async function cleanupExpired(env: Env) {
         .bind(job.id, now).run();
       await gateCall(env, "release", { jobId: job.id });
     } catch {
+      if (job.state === "failed" && job.expires_at > now) continue;
       await env.DB.prepare("UPDATE jobs SET state='cleanup_pending', updated_at=?2 WHERE id=?1")
         .bind(job.id, now).run();
     }

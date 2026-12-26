@@ -201,6 +201,19 @@ error. Outputs were MP3 (33,480 B), GIF (157,966 B), and compressed MP4
 (29,216 B). The backend Docker suite passed 35 tests. The built local arm64
 runtime image is 1.62 GB; reduce it before staging deployment.
 
+The local failure-path follow-up verified `extract-audio` with a silent video:
+create `201`, upload `200`, submit `202`, then `failed` with
+`AUDIO_TRACK_REQUIRED` after one attempt. The immediate post-failure check found
+the uploaded R2 input absent; no output object was created. Terminal
+failures now delete their input immediately, and the scheduled sweep retries
+cleanup for failed jobs if that deletion encounters an R2 error. The R2 delete
+error branch was not fault-injected. Separate local processor checks passed for
+corrupt media, unsupported codec, duration over 10 minutes, and an invalid GIF
+range. Gateway pre-admission checks rejected invalid GIF options, a declared
+input over 100 MB, and an unsupported container without reserving admission.
+The post-change queue end-to-end check used a temporary isolated local state;
+no staging resource was used.
+
 ## Phase 7 staging smoke status
 
 On 2026-12-26 WIB, a bounded staging smoke test temporarily enabled
