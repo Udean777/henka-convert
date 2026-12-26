@@ -40,6 +40,8 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Run svelte-check & build static site
+        env:
+          VITE_GATEWAY_URL: https://kovert-gateway-staging.sajudinmaruf.workers.dev
         run: |
           set -euo pipefail
           bun run check

@@ -4,6 +4,9 @@
   import ConverterWorkspace from "$lib/features/converter/ui/ConverterWorkspace.svelte";
   import PdfOperationWorkspace from "$lib/features/converter/ui/PdfOperationWorkspace.svelte";
   import MediaShortcutWorkspace from "$lib/features/converter/ui/MediaShortcutWorkspace.svelte";
+  import ProtectPdfWorkspace from "$lib/features/converter/ui/ProtectPdfWorkspace.svelte";
+  import CompressPdfWorkspace from "$lib/features/converter/ui/CompressPdfWorkspace.svelte";
+  import OfficeToPdfWorkspace from "$lib/features/converter/ui/OfficeToPdfWorkspace.svelte";
   import { TOOL_CATEGORY_MAP } from "$lib/features/converter/catalog";
   import { messages } from "$lib/i18n/messages";
   import {
@@ -33,6 +36,12 @@
   {#key tool.slug}
     {#if tool.operation === "extract-audio" || tool.operation === "video-to-gif"}
       <MediaShortcutWorkspace operation={tool.operation} title={copy.title} />
+    {:else if tool.operation === "protect-pdf"}
+      <ProtectPdfWorkspace />
+    {:else if tool.operation === "compress-pdf"}
+      <CompressPdfWorkspace />
+    {:else if tool.operation === "docx-to-pdf" || tool.operation === "pptx-to-pdf" || tool.operation === "xlsx-to-pdf"}
+      <OfficeToPdfWorkspace operation={tool.operation} />
     {:else if tool.operation === "merge-pdf" || tool.operation === "split-pdf" || tool.operation === "rotate-pdf"}
       <PdfOperationWorkspace operation={tool.operation} title={copy.title} />
     {:else}

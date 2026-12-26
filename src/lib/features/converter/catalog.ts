@@ -43,7 +43,12 @@ export type ToolOperation =
   | "split-pdf"
   | "rotate-pdf"
   | "extract-audio"
-  | "video-to-gif";
+  | "video-to-gif"
+  | "compress-pdf"
+  | "protect-pdf"
+  | "docx-to-pdf"
+  | "pptx-to-pdf"
+  | "xlsx-to-pdf";
 
 export interface ToolOperationConfig {
   minFiles?: number;
@@ -342,6 +347,51 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
     copy: {
       en: { title: "Rotate PDF", description: "Rotate all pages or selected pages in a PDF.", seoTitle: "Rotate PDF — Local Browser Tool | Kovert", seoDescription: "Rotate PDF pages locally in your browser." },
       id: { title: "Putar PDF", description: "Putar semua atau halaman tertentu dalam PDF.", seoTitle: "Putar PDF — Alat Lokal Browser | Kovert", seoDescription: "Putar halaman PDF secara lokal di browser." },
+    },
+  },
+  {
+    slug: "compress-pdf", category: "pdf", kind: "pdf", featured: "shortcut", icon: "file-text",
+    operation: "compress-pdf", accept: FILE_ACCEPT.pdf, processingMode: "server",
+    acceptedSummary: { en: "PDF files up to 25 MB", id: "File PDF hingga 25 MB" },
+    copy: {
+      en: { title: "Compress PDF", description: "Reduce PDF file size with a quality preset.", seoTitle: "Compress PDF | Kovert", seoDescription: "Compress a PDF with screen, ebook, or printer quality." },
+      id: { title: "Kompres PDF", description: "Kurangi ukuran file PDF dengan preset kualitas.", seoTitle: "Kompres PDF | Kovert", seoDescription: "Kompres PDF dengan kualitas layar, ebook, atau cetak." },
+    },
+  },
+  {
+    slug: "protect-pdf", category: "pdf", kind: "pdf", featured: "shortcut", icon: "file-text",
+    operation: "protect-pdf", accept: FILE_ACCEPT.pdf, processingMode: "server",
+    acceptedSummary: { en: "PDF files up to 25 MB", id: "File PDF hingga 25 MB" },
+    copy: {
+      en: { title: "Protect PDF", description: "Add an open password to a PDF document.", seoTitle: "Protect PDF | Kovert", seoDescription: "Protect a PDF with a password." },
+      id: { title: "Lindungi PDF", description: "Tambahkan password untuk membuka dokumen PDF.", seoTitle: "Lindungi PDF | Kovert", seoDescription: "Lindungi PDF dengan password." },
+    },
+  },
+  {
+    slug: "docx-to-pdf", category: "document", kind: "docx", featured: "shortcut", icon: "file-type",
+    operation: "docx-to-pdf", accept: ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document", processingMode: "server",
+    acceptedSummary: { en: "Word documents (.docx) up to 25 MB", id: "Dokumen Word (.docx) hingga 25 MB" },
+    copy: {
+      en: { title: "Word to PDF", description: "Convert a Word document to PDF on the server.", seoTitle: "Word to PDF | Kovert", seoDescription: "Convert DOCX documents to PDF with Kovert." },
+      id: { title: "Word ke PDF", description: "Ubah dokumen Word menjadi PDF di server.", seoTitle: "Word ke PDF | Kovert", seoDescription: "Ubah dokumen DOCX menjadi PDF dengan Kovert." },
+    },
+  },
+  {
+    slug: "pptx-to-pdf", category: "document", kind: "docx", featured: "shortcut", icon: "file-type",
+    operation: "pptx-to-pdf", accept: ".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation", processingMode: "server",
+    acceptedSummary: { en: "PowerPoint presentations (.pptx) up to 25 MB", id: "Presentasi PowerPoint (.pptx) hingga 25 MB" },
+    copy: {
+      en: { title: "PowerPoint to PDF", description: "Convert PowerPoint slides to PDF on the server.", seoTitle: "PowerPoint to PDF | Kovert", seoDescription: "Convert PPTX presentations to PDF with Kovert." },
+      id: { title: "PowerPoint ke PDF", description: "Ubah slide PowerPoint menjadi PDF di server.", seoTitle: "PowerPoint ke PDF | Kovert", seoDescription: "Ubah presentasi PPTX menjadi PDF dengan Kovert." },
+    },
+  },
+  {
+    slug: "xlsx-to-pdf", category: "document", kind: "docx", featured: "shortcut", icon: "file-spreadsheet",
+    operation: "xlsx-to-pdf", accept: ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", processingMode: "server",
+    acceptedSummary: { en: "Excel workbooks (.xlsx) up to 25 MB", id: "Workbook Excel (.xlsx) hingga 25 MB" },
+    copy: {
+      en: { title: "Excel to PDF", description: "Convert an Excel workbook to PDF on the server.", seoTitle: "Excel to PDF | Kovert", seoDescription: "Convert XLSX workbooks to PDF with Kovert." },
+      id: { title: "Excel ke PDF", description: "Ubah workbook Excel menjadi PDF di server.", seoTitle: "Excel ke PDF | Kovert", seoDescription: "Ubah workbook XLSX menjadi PDF dengan Kovert." },
     },
   },
   {

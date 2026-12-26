@@ -1,0 +1,54 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "kovert-gateway-staging",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-24",
+  "account_id": "13c48c4cfd46f28e33e27887d245d001",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "traces": { "enabled": true, "head_sampling_rate": 0.1 }
+  },
+  "vars": {
+    "CLOUD_RUN_SERVICE_URL": "https://kovert-processor-staging-zknktlfgxa-uc.a.run.app",
+    "CORS_ORIGINS": "https://kovert.pages.dev,http://localhost:5173",
+    "STAGE_PROBE_ENABLED": "false",
+    "OFFICE_TO_PDF_ENABLED": "false"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "kovert-jobs-staging",
+      "database_id": "1326f168-fdbd-4331-9c67-2d9ba9fc6060",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "JOBS", "bucket_name": "kovert-jobs-staging" }
+  ],
+  "durable_objects": {
+    "bindings": [{ "name": "ADMISSION_GATE", "class_name": "AdmissionGate" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["AdmissionGate"] }],
+  "queues": {
+    "producers": [
+      { "binding": "PROCESSING_QUEUE", "queue": "kovert-processing-staging" }
+    ],
+    "consumers": [
+      {
+        "queue": "kovert-processing-staging",
+        "max_batch_size": 1,
+        "max_batch_timeout": 1,
+        "max_retries": 2,
+        "max_concurrency": 1,
+        "dead_letter_queue": "kovert-processing-staging-dlq"
+      },
+      {
+        "queue": "kovert-processing-staging-dlq",
+        "max_batch_size": 1,
+        "max_batch_timeout": 1
+      }
+    ]
+  },
+  "triggers": { "crons": ["*/5 * * * *"] }
+}

@@ -1,7 +1,9 @@
 # Frontend architecture
 
-This app is a statically deployed SvelteKit site. File conversion runs in the
-user's browser; the project does not need an application backend.
+This app is a statically deployed SvelteKit site. Existing conversion tools run
+in the user's browser. A separate, opt-in server pipeline in `gateway/` and
+`backend/` is being prepared for server-only tools; it does not change the local
+processing path or upload local jobs automatically.
 
 ## Current structure
 
@@ -34,7 +36,28 @@ src/
 
 static/                                 # Files that need stable public URLs (favicon, manifest, robots.txt)
 docs/                                   # Project decisions and contributor docs
+gateway/                                # Cloudflare Worker API, D1 migration, Queues, admission gate
+backend/                                # Private Cloud Run processor image
 ```
+
+## Server processing boundary
+
+The planned Phase 5 pipeline uses a Cloudflare Worker as the public API and
+admission boundary, D1 for durable job metadata, a private R2 bucket for job
+objects, Queues for bounded asynchronous work, and a private Cloud Run service
+for processing. Cloud Run invocation is restricted to the gateway identity.
+The Worker accepts versioned job requests, streams uploads through its size
+limit, and exposes token-protected status, download, and deletion endpoints.
+Server tools must opt into this flow explicitly; local tools remain in the
+browser and never fall back to server processing on failure.
+
+`backend/` contains the Phase 6 PDF engines and the Phase 7 Office-to-PDF
+processor. Compress PDF, Protect PDF, and DOCX/PPTX/XLSX-to-PDF use explicit
+server job routes; browser-local tools never fall back to server processing.
+Office conversion is guarded by `OFFICE_TO_PDF_ENABLED`, which remains off in
+staging until the Office fixture matrix and deployment checks pass. Keep staging
+and production resource names, credentials, and secrets separate. Never log
+input names, file bytes, passwords, access tokens, or download URLs.
 
 ## Where conversion code belongs
 
@@ -102,8 +125,9 @@ outputs can be downloaded individually or packaged together as a ZIP.
   stays safe.
 - Load heavy codec libraries only when the corresponding conversion is chosen.
   Move CPU-intensive work to a worker when it would otherwise block controls.
-- Do not add `src/lib/server` or `.server.ts` for conversion logic: that code
-  must stay in the browser.
+- Keep local conversion logic in browser feature modules. Server-only engines
+  belong in `backend/` and must be invoked through the versioned gateway job
+  contract; never add a hidden fallback from a local tool to server processing.
 - Keep the current static adapter and prerendering (`@sveltejs/adapter-static`).
 - Keep the visual direction in `DESIGN.md` (Classic Utility Clean, Nordic Sky
   palette, self-hosted DM Sans, Lucide icons). Use Tailwind utilities in Svelte
