@@ -31,6 +31,7 @@
           description:
             "File diproses di server dan dibersihkan otomatis setelah masa akses berakhir. Maksimum 100 MB dan durasi sumber 10 menit.",
           choose: "Pilih video",
+          selected: "File dipilih",
           run:
             operation === "video-to-gif"
               ? "Buat GIF"
@@ -52,6 +53,7 @@
           description:
             "Your file is processed on the server and automatically cleaned up after access expires. Maximum input is 100 MB and source duration is 10 minutes.",
           choose: "Choose video",
+          selected: "Selected file",
           run:
             operation === "video-to-gif"
               ? "Create GIF"
@@ -222,6 +224,11 @@
         clearDownload();
       }}
     />
+    {#if file}
+      <p class="mt-2 break-all text-sm text-muted" role="status">
+        {copy.selected}: <span class="font-medium text-text-primary">{file.name}</span>
+      </p>
+    {/if}
     {#if operation === "video-to-gif"}
       <div class="mt-5 grid grid-cols-2 gap-3">
         <label class="text-sm"

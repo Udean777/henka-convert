@@ -206,13 +206,24 @@ create `201`, upload `200`, submit `202`, then `failed` with
 `AUDIO_TRACK_REQUIRED` after one attempt. The immediate post-failure check found
 the uploaded R2 input absent; no output object was created. Terminal
 failures now delete their input immediately, and the scheduled sweep retries
-cleanup for failed jobs if that deletion encounters an R2 error. The R2 delete
-error branch was not fault-injected. Separate local processor checks passed for
+cleanup for failed jobs if that deletion encounters an R2 error. A local SQLite
+trigger fault-injected one R2 delete failure: the input remained, then the next
+scheduled sweep removed it while preserving the job's `failed` state, original
+error code, and attempt count. Separate local processor checks passed for
 corrupt media, unsupported codec, duration over 10 minutes, and an invalid GIF
 range. Gateway pre-admission checks rejected invalid GIF options, a declared
 input over 100 MB, and an unsupported container without reserving admission.
-The post-change queue end-to-end check used a temporary isolated local state;
-no staging resource was used.
+The post-change queue end-to-end and cleanup retry checks used a temporary
+isolated local state; no staging resource was used.
+
+The local Queue/DLQ check used a processor stub returning `503`. Wrangler moved
+the message to `kovert-processing-staging-dlq` after 3 failed attempts; D1
+recorded `state=failed`, `error_code=RETRY_EXHAUSTED`, and
+`attempt_count=3`. The R2 input was absent and no output was stored. A
+per-request trace matched 3 processor calls to the 3 D1 attempts. One earlier
+untraced all-`503` run counted 7 stub requests despite the same D1 attempt count;
+that discrepancy did not recur in the traced run and remains an observation to
+watch during a future local retry check.
 
 ## Phase 7 staging smoke status
 
