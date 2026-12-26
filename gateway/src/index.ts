@@ -256,6 +256,21 @@ function cloudRunUrl(value: string): string {
   return parsed.origin;
 }
 
+function localProcessorUrl(env: Env): string {
+  if (env.LOCAL_PROCESSOR_MODE !== "true") throw new Error("CLOUD_RUN_NOT_CONFIGURED");
+  let parsed: URL;
+  try {
+    parsed = new URL(env.LOCAL_PROCESSOR_URL ?? "");
+  } catch {
+    throw new Error("LOCAL_PROCESSOR_URL_INVALID");
+  }
+  if (parsed.protocol !== "http:" || !["localhost", "127.0.0.1", "[::1]"].includes(parsed.hostname) ||
+    parsed.username || parsed.password || parsed.pathname !== "/" || parsed.search || parsed.hash) {
+    throw new Error("LOCAL_PROCESSOR_URL_INVALID");
+  }
+  return parsed.origin;
+}
+
 async function googleIdToken(env: Env, audience: string): Promise<string> {
   if (!env.GOOGLE_SERVICE_ACCOUNT_JSON) throw new Error("GOOGLE_IDENTITY_INVALID");
   const serviceAccount = JSON.parse(env.GOOGLE_SERVICE_ACCOUNT_JSON) as {
@@ -690,8 +705,9 @@ async function processMessage(env: Env, message: JobMessage): Promise<void> {
     await markFailed(env, job, "INPUT_UNAVAILABLE");
     return;
   }
-  const serviceUrl = cloudRunUrl(env.CLOUD_RUN_SERVICE_URL);
-  const idToken = await googleIdToken(env, serviceUrl);
+  const localProcessor = env.LOCAL_PROCESSOR_MODE === "true";
+  const serviceUrl = localProcessor ? localProcessorUrl(env) : cloudRunUrl(env.CLOUD_RUN_SERVICE_URL);
+  const idToken = localProcessor ? "local-development-only" : await googleIdToken(env, serviceUrl);
   let pdfPassword: string | undefined;
   if (job.tool === "protect-pdf") {
     if (!env.PASSWORD_ENCRYPTION_SECRET) {

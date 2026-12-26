@@ -149,6 +149,22 @@ container (`linux/amd64`, 512 MiB memory limit) on 2026-12-26 WIB confirmed:
     (4 pages total, 10.74s, `qpdf --check` OK). Document this print-area
     expectation and CJK font limitation before public enablement.
 
+## Local UI-to-Worker-to-backend smoke status
+
+On 2026-12-26 WIB, the full browser flow passed against a local-only stack:
+Vite UI on port 5174, Wrangler with local D1/R2/Queues on port 8787, and the
+`linux/amd64` processor container on port 8080 with a 512 MiB memory limit.
+The local Worker used `LOCAL_PROCESSOR_MODE=true` and a loopback-only processor
+URL; the staging config does not set these variables. No staging service or
+resource was used for this local run.
+
+The DOCX, PPTX, and XLSX UI flows each completed create (201), upload (200),
+submit (202), status polling, and download (200). D1 recorded `completed`, one
+attempt, and no error for all three jobs. Downloaded PDFs passed `qpdf --check`
+and matched expected page counts/text: DOCX 3 pages (19,470 bytes), PPTX 3
+pages (10,351 bytes), and XLSX 2 pages (16,412 bytes). The local test stack and
+temporary fixture/config files were removed after verification.
+
 ## Phase 7 staging smoke status
 
 On 2026-12-26 WIB, a bounded staging smoke test temporarily enabled
