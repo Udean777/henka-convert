@@ -30,7 +30,7 @@ jobs:
 
       - name: Validate Cloudflare credentials
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Missing CLOUDFLARE_API_TOKEN secret"; exit 1; }
@@ -41,7 +41,9 @@ jobs:
 
       - name: Run svelte-check & build static site
         env:
-          VITE_GATEWAY_URL: https://kovert-gateway-staging.sajudinmaruf.workers.dev
+          VITE_GATEWAY_URL: ${{ vars.VITE_GATEWAY_URL || 'https://kovert-gateway-staging.sajudinmaruf.workers.dev' }}
+          VITE_OFFICE_TO_PDF_ENABLED: ${{ vars.VITE_OFFICE_TO_PDF_ENABLED || 'false' }}
+          VITE_MEDIA_FFMPEG_ENABLED: ${{ vars.VITE_MEDIA_FFMPEG_ENABLED || 'false' }}
         run: |
           set -euo pipefail
           bun run check
@@ -52,11 +54,16 @@ jobs:
             echo "$OVERSIZED"
             exit 1
           fi
+          test -f build/ffmpeg/ffmpeg-core.wasm.part0
+          test -f build/ffmpeg/ffmpeg-core.wasm.part1
+          test -f build/_headers
+          test -f build/_redirects
+          test -f build/sitemap.xml
 
       - name: Deploy to Cloudflare Pages
         id: pages
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_PAGES_API_TOKEN || secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'kovert' }}
         run: |
