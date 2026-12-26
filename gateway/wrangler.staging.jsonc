@@ -13,7 +13,9 @@
     "CLOUD_RUN_SERVICE_URL": "https://kovert-processor-staging-zknktlfgxa-uc.a.run.app",
     "CORS_ORIGINS": "https://kovert.pages.dev,http://localhost:5173",
     "STAGE_PROBE_ENABLED": "false",
-    "OFFICE_TO_PDF_ENABLED": "false"
+    "OFFICE_TO_PDF_ENABLED": "false",
+    "MEDIA_FFMPEG_ENABLED": "false",
+    "MEDIA_FFMPEG_DISABLED_TOOLS": ""
   },
   "d1_databases": [
     {

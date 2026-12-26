@@ -1,7 +1,9 @@
 import { DurableObject } from "cloudflare:workers";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024;
+const MAX_MEDIA_INPUT_BYTES = 100 * 1024 * 1024;
 const ESTIMATED_COMPUTE_SECONDS = 60;
+const MEDIA_ESTIMATED_COMPUTE_SECONDS = 100;
 const JOB_TTL_SECONDS = 15 * 60;
 const RETRYABLE_STATUS = new Set([408, 429, 500, 502, 503, 504]);
 const PHASE6_TOOLS = new Set(["compress-pdf", "protect-pdf"]);
@@ -10,6 +12,20 @@ const PHASE7_TOOLS = new Map([
   ["pptx-to-pdf", { extension: ".pptx", mime: "application/vnd.openxmlformats-officedocument.presentationml.presentation" }],
   ["xlsx-to-pdf", { extension: ".xlsx", mime: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }],
 ]);
+const PHASE8_TOOLS = new Map([
+  ["extract-audio", { extensions: [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi"] }],
+  ["video-to-gif", { extensions: [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi"] }],
+  ["compress-video", { extensions: [".mp4", ".mov", ".m4v", ".webm", ".mkv", ".avi"] }],
+]);
+
+function inputLimit(tool: string): number {
+  return PHASE8_TOOLS.has(tool) ? MAX_MEDIA_INPUT_BYTES : MAX_FILE_BYTES;
+}
+
+function mediaToolEnabled(env: Env, tool: string): boolean {
+  const disabled = new Set((env.MEDIA_FFMPEG_DISABLED_TOOLS ?? "").split(",").map((value) => value.trim()).filter(Boolean));
+  return String(env.MEDIA_FFMPEG_ENABLED) === "true" && !disabled.has(tool);
+}
 
 type JobState =
   | "created"
@@ -172,6 +188,22 @@ function validOptions(tool: string, value: unknown, stagingProbe: boolean): Reco
     return Object.keys(options).length === 0 ? {} : null;
   }
   if (PHASE7_TOOLS.has(tool)) return Object.keys(options).length === 0 ? {} : null;
+  if (tool === "extract-audio") return Object.keys(options).length === 0 ? {} : null;
+  if (tool === "video-to-gif") {
+    const { start, duration, width, fps } = options;
+    return Object.keys(options).length === 4 &&
+      typeof start === "number" && Number.isFinite(start) && start >= 0 &&
+      typeof duration === "number" && Number.isFinite(duration) && duration >= 1 && duration <= 30 &&
+      [320, 480, 640].includes(Number(width)) && Number.isInteger(width) &&
+      [5, 8, 10, 12, 15].includes(Number(fps)) && Number.isInteger(fps)
+      ? { start, duration, width, fps }
+      : null;
+  }
+  if (tool === "compress-video") {
+    return Object.keys(options).length === 1 && ["balanced", "smaller"].includes(String(options.preset))
+      ? { preset: options.preset }
+      : null;
+  }
   if (tool === "pipeline-probe" && stagingProbe) {
     const delayMs = options.delayMs ?? 0;
     return Object.keys(options).every((key) => key === "delayMs") &&
@@ -378,7 +410,9 @@ async function createJob(request: Request, env: Env): Promise<Response> {
     Boolean(env.PROBE_TOKEN) &&
     await constantTimeSecretEqual(request.headers.get("x-kovert-probe-token") ?? "", env.PROBE_TOKEN ?? "");
   const office = PHASE7_TOOLS.get(tool);
-  if (!PHASE6_TOOLS.has(tool) && !(office && String(env.OFFICE_TO_PDF_ENABLED) === "true") && !(tool === "pipeline-probe" && stagingProbe)) {
+  const media = PHASE8_TOOLS.get(tool);
+  if (!PHASE6_TOOLS.has(tool) && !(office && String(env.OFFICE_TO_PDF_ENABLED) === "true") &&
+      !(media && mediaToolEnabled(env, tool)) && !(tool === "pipeline-probe" && stagingProbe)) {
     return json({ error: { code: "TOOL_UNAVAILABLE" } }, 422);
   }
   const options = validOptions(tool, body.options ?? {}, stagingProbe);
@@ -391,15 +425,18 @@ async function createJob(request: Request, env: Env): Promise<Response> {
     return json({ error: { code: "GATEWAY_NOT_CONFIGURED" } }, 503);
   }
   const size = body.size;
-  if (typeof size !== "number" || !Number.isSafeInteger(size) || size <= 0 || size > MAX_FILE_BYTES) {
+  if (typeof size !== "number" || !Number.isSafeInteger(size) || size <= 0 || size > inputLimit(tool)) {
     return json({ error: { code: "INPUT_TOO_LARGE" } }, 413);
   }
   const filename = safeFilename(body.filename);
-  const mime = office ? office.mime : body.mimeType === "application/pdf" ? "application/pdf" : "application/octet-stream";
+  const mime = office ? office.mime : media ? (typeof body.mimeType === "string" && body.mimeType.startsWith("video/") ? body.mimeType : "") : body.mimeType === "application/pdf" ? "application/pdf" : "application/octet-stream";
   if (office && (!filename.toLowerCase().endsWith(office.extension) || body.mimeType !== office.mime)) {
     return json({ error: { code: "UNSUPPORTED_MEDIA_TYPE" } }, 415);
   }
-  if (!office && tool !== "pipeline-probe" && mime !== "application/pdf") {
+  if (media && (!media.extensions.includes(filename.toLowerCase().slice(filename.lastIndexOf("."))) || !mime)) {
+    return json({ error: { code: "UNSUPPORTED_MEDIA_TYPE" } }, 415);
+  }
+  if (!office && !media && tool !== "pipeline-probe" && mime !== "application/pdf") {
     return json({ error: { code: "UNSUPPORTED_MEDIA_TYPE" } }, 415);
   }
   const idempotencyHash = await sha256(idempotencyKey);
@@ -419,7 +456,7 @@ async function createJob(request: Request, env: Env): Promise<Response> {
     await gateCall(env, "reserve", {
       jobId: id,
       ipHash,
-      computeSeconds: ESTIMATED_COMPUTE_SECONDS,
+      computeSeconds: media ? MEDIA_ESTIMATED_COMPUTE_SECONDS : ESTIMATED_COMPUTE_SECONDS,
       egressBytes: MAX_FILE_BYTES,
     });
   } catch (error) {
@@ -449,7 +486,7 @@ async function createJob(request: Request, env: Env): Promise<Response> {
       await tokenHash(tokens.accessToken),
       now,
       now + JOB_TTL_SECONDS,
-      ESTIMATED_COMPUTE_SECONDS,
+      media ? MEDIA_ESTIMATED_COMPUTE_SECONDS : ESTIMATED_COMPUTE_SECONDS,
       MAX_FILE_BYTES,
     ).run();
   } catch {
@@ -494,7 +531,7 @@ async function uploadInput(request: Request, env: Env, id: string): Promise<Resp
   if (!contentLength || !Number.isSafeInteger(declaredSize) || declaredSize !== Number(request.headers.get("x-kovert-file-size"))) {
     return json({ error: { code: "CONTENT_LENGTH_REQUIRED" } }, 411);
   }
-  if (declaredSize <= 0 || declaredSize > MAX_FILE_BYTES) {
+  if (declaredSize <= 0 || declaredSize > inputLimit(job.tool)) {
     return json({ error: { code: "INPUT_TOO_LARGE" } }, 413);
   }
   if (!request.body) return json({ error: { code: "UPLOAD_EMPTY" } }, 400);
@@ -520,7 +557,7 @@ async function uploadInput(request: Request, env: Env, id: string): Promise<Resp
         .bind(id, Math.floor(Date.now() / 1000), declaredSize).run();
       return json({ error: { code: "CONTENT_LENGTH_MISMATCH" } }, 400);
     }
-    if (job.tool !== "pipeline-probe" && !PHASE7_TOOLS.has(job.tool)) {
+    if (job.tool !== "pipeline-probe" && !PHASE7_TOOLS.has(job.tool) && !PHASE8_TOOLS.has(job.tool)) {
       const prefixObject = await env.JOBS.get(job.input_key, { range: { offset: 0, length: 5 } });
       const prefix = prefixObject ? await prefixObject.text() : "";
       if (!prefix.startsWith("%PDF-")) {
@@ -701,7 +738,7 @@ async function processMessage(env: Env, message: JobMessage): Promise<void> {
   }
 
   const input = await env.JOBS.get(job.input_key);
-  if (!input || input.size !== job.input_size || input.size > MAX_FILE_BYTES) {
+  if (!input || input.size !== job.input_size || input.size > inputLimit(job.tool)) {
     await markFailed(env, job, "INPUT_UNAVAILABLE");
     return;
   }

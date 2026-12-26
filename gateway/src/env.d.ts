@@ -6,4 +6,6 @@ interface Env {
   PASSWORD_ENCRYPTION_SECRET?: string;
   LOCAL_PROCESSOR_MODE?: string;
   LOCAL_PROCESSOR_URL?: string;
+  MEDIA_FFMPEG_ENABLED?: string;
+  MEDIA_FFMPEG_DISABLED_TOOLS?: string;
 }

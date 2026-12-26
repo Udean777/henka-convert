@@ -18,12 +18,15 @@ from fastapi.responses import JSONResponse, Response
 from compress_pdf import ALLOWED_PRESETS, CompressPdfError, compress_pdf
 from office_to_pdf import OfficeToPdfError, convert_office_to_pdf
 from protect_pdf import ProtectPdfError, protect_pdf
+from media_ffmpeg import MediaFfmpegError, process_media
 
 MAX_INPUT_BYTES = 25 * 1024 * 1024
 MAX_OUTPUT_BYTES = 25 * 1024 * 1024
+MAX_MEDIA_INPUT_BYTES = 100 * 1024 * 1024
 JOB_ID_RE = re.compile(r"^[0-9a-f-]{36}$")
 PHASE6_TOOLS = {"compress-pdf", "protect-pdf"}
 PHASE7_TOOLS = {"docx-to-pdf", "pptx-to-pdf", "xlsx-to-pdf"}
+PHASE8_TOOLS = {"extract-audio", "video-to-gif", "compress-video"}
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
@@ -72,14 +75,15 @@ async def process(request: Request) -> Response:
     if not content_length or not content_length.isdecimal():
         return error(411, "CONTENT_LENGTH_REQUIRED")
     declared_size = int(content_length)
-    if declared_size <= 0 or declared_size > MAX_INPUT_BYTES:
+    tool = job["tool"]
+    input_limit = MAX_MEDIA_INPUT_BYTES if tool in PHASE8_TOOLS else MAX_INPUT_BYTES
+    if declared_size <= 0 or declared_size > input_limit:
         return error(413, "INPUT_TOO_LARGE")
 
-    tool = job["tool"]
     probe_enabled = os.environ.get("PIPELINE_PROBE_ENABLED", "false").lower() == "true"
     if tool == "pipeline-probe" and not probe_enabled:
         return error(404, "TOOL_NOT_FOUND")
-    if tool not in PHASE6_TOOLS and tool not in PHASE7_TOOLS and tool != "pipeline-probe":
+    if tool not in PHASE6_TOOLS and tool not in PHASE7_TOOLS and tool not in PHASE8_TOOLS and tool != "pipeline-probe":
         return error(422, "TOOL_UNSUPPORTED")
 
     total = 0
@@ -90,7 +94,7 @@ async def process(request: Request) -> Response:
             with input_path.open("wb") as output:
                 async for chunk in request.stream():
                     total += len(chunk)
-                    if total > MAX_INPUT_BYTES or total > declared_size:
+                    if total > input_limit or total > declared_size:
                         return error(413, "INPUT_TOO_LARGE")
                     if len(prefix) < 8:
                         prefix.extend(chunk[: 8 - len(prefix)])
@@ -197,6 +201,30 @@ async def process(request: Request) -> Response:
                 headers={
                     "cache-control": "no-store",
                     "x-kovert-output-name": output_name,
+                    "x-kovert-output-bytes": str(len(output_bytes)),
+                    "x-kovert-compute-ms": str(elapsed_ms),
+                },
+            )
+
+        if tool in PHASE8_TOOLS:
+            media_enabled = os.environ.get("MEDIA_FFMPEG_ENABLED", "false").lower() == "true"
+            if not media_enabled:
+                return error(501, "ENGINE_NOT_READY")
+            filename = job.get("filename")
+            if not isinstance(filename, str) or len(filename) > 120:
+                return error(422, "INVALID_OPTIONS")
+            try:
+                result = await process_media(tool, input_path, Path(job_directory), filename, options)
+            except MediaFfmpegError as exc:
+                return error(exc.status, exc.code)
+            output_bytes = result.output_path.read_bytes()
+            elapsed_ms = max(1, int((time.monotonic() - started) * 1000))
+            return Response(
+                content=output_bytes,
+                media_type=result.media_type,
+                headers={
+                    "cache-control": "no-store",
+                    "x-kovert-output-name": result.output_name,
                     "x-kovert-output-bytes": str(len(output_bytes)),
                     "x-kovert-compute-ms": str(elapsed_ms),
                 },

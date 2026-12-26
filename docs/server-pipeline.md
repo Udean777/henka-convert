@@ -171,6 +171,36 @@ fixture; the downloaded PDF passed `qpdf --check`. Protect PDF completed with a
 Both jobs completed in one attempt with no stored error. The Protect PDF
 password was handled by the local Worker and was not included in the job row.
 
+## Phase 8 local FFmpeg tools
+
+The local processor supports `extract-audio`, `video-to-gif`, and `compress-video`
+when `MEDIA_FFMPEG_ENABLED=true`. The gateway needs the same flag, and the
+frontend must be built with `VITE_MEDIA_FFMPEG_ENABLED=true` to route the MP4 to
+MP3 and Video to GIF shortcuts through the server workspace. With the frontend
+flag off, those shortcuts continue to use the existing browser worker. The
+Compress Video card is included only when the frontend flag is on.
+
+The current local caps are 100 MB input, 10 minutes source duration, 25 MB
+output, 8 media streams, 3840×2160 maximum dimensions, and a 90-second FFmpeg
+process timeout. Inputs are limited to MP4, MOV, M4V, WebM, MKV, or AVI with
+allowlisted video/audio codecs. GIF clips are limited to 30 seconds, widths of
+320/480/640 pixels, and 5/8/10/12/15 fps. Compression presets are `balanced`
+and `smaller`. The admission gate reserves 100 compute seconds per media job.
+
+Apply `gateway/migrations/0003_media_tools.sql` only to the local D1 database
+for local testing. `MEDIA_FFMPEG_ENABLED` remains false in the staging Worker
+configuration; individual tools can be disabled with a comma-separated
+`MEDIA_FFMPEG_DISABLED_TOOLS` list. The global admission kill switch remains
+available through the existing admin API. This implementation does not deploy
+or test staging.
+
+On 2026-12-26 WIB, local Worker → Queue → processor → download smoke tests
+completed for all three tools. Each job returned create `201`, upload `200`,
+submit `202`, download `200`, and ended `completed` in one attempt without an
+error. Outputs were MP3 (33,480 B), GIF (157,966 B), and compressed MP4
+(29,216 B). The backend Docker suite passed 35 tests. The built local arm64
+runtime image is 1.62 GB; reduce it before staging deployment.
+
 ## Phase 7 staging smoke status
 
 On 2026-12-26 WIB, a bounded staging smoke test temporarily enabled

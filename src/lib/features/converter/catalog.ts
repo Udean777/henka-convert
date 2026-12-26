@@ -48,7 +48,8 @@ export type ToolOperation =
   | "protect-pdf"
   | "docx-to-pdf"
   | "pptx-to-pdf"
-  | "xlsx-to-pdf";
+  | "xlsx-to-pdf"
+  | "compress-video";
 
 export interface ToolOperationConfig {
   minFiles?: number;
@@ -396,22 +397,35 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
   },
   {
     slug: "mp4-to-mp3", category: "video", kind: "video", featured: "shortcut", icon: "film",
-    operation: "extract-audio", accept: FILE_ACCEPT.video,
-    acceptedSummary: { en: "Video files → MP3 audio", id: "File video → audio MP3" },
+    operation: "extract-audio", processingMode: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true" ? "server" : "local", accept: FILE_ACCEPT.video,
+    acceptedSummary: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true"
+      ? { en: "Video files up to 100 MB → MP3 audio", id: "File video hingga 100 MB → audio MP3" }
+      : { en: "Video files → MP3 audio", id: "File video → audio MP3" },
     copy: {
-      en: { title: "MP4 to MP3", description: "Extract audio from a video as an MP3 file.", seoTitle: "MP4 to MP3 — Local Browser Tool | Kovert", seoDescription: "Extract MP3 audio from video locally in your browser." },
-      id: { title: "MP4 ke MP3", description: "Ekstrak audio dari video menjadi file MP3.", seoTitle: "MP4 ke MP3 — Alat Lokal Browser | Kovert", seoDescription: "Ekstrak audio MP3 dari video secara lokal di browser." },
+      en: { title: "MP4 to MP3", description: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true" ? "Extract MP3 audio from a video on the server." : "Extract audio from a video as an MP3 file.", seoTitle: "MP4 to MP3 | Kovert", seoDescription: "Extract MP3 audio from a video with Kovert." },
+      id: { title: "MP4 ke MP3", description: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true" ? "Ekstrak audio MP3 dari video di server." : "Ekstrak audio dari video menjadi file MP3.", seoTitle: "MP4 ke MP3 | Kovert", seoDescription: "Ekstrak audio MP3 dari video dengan Kovert." },
     },
   },
   {
     slug: "video-to-gif", category: "video", kind: "video", featured: "shortcut", icon: "film",
-    operation: "video-to-gif", accept: FILE_ACCEPT.video,
-    acceptedSummary: { en: "Short video clips → GIF", id: "Klip video singkat → GIF" },
+    operation: "video-to-gif", processingMode: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true" ? "server" : "local", accept: FILE_ACCEPT.video,
+    acceptedSummary: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true"
+      ? { en: "Video clips up to 100 MB → GIF", id: "Klip video hingga 100 MB → GIF" }
+      : { en: "Short video clips → GIF", id: "Klip video singkat → GIF" },
     copy: {
-      en: { title: "Video to GIF", description: "Create a compact GIF from a short video clip.", seoTitle: "Video to GIF — Local Browser Tool | Kovert", seoDescription: "Convert a short video clip to GIF locally in your browser." },
-      id: { title: "Video ke GIF", description: "Buat GIF ringkas dari klip video singkat.", seoTitle: "Video ke GIF — Alat Lokal Browser | Kovert", seoDescription: "Konversi klip video singkat menjadi GIF secara lokal di browser." },
+      en: { title: "Video to GIF", description: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true" ? "Create a GIF from a video clip on the server." : "Create a compact GIF from a short video clip.", seoTitle: "Video to GIF | Kovert", seoDescription: "Convert a video clip to GIF with Kovert." },
+      id: { title: "Video ke GIF", description: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true" ? "Buat GIF dari klip video di server." : "Buat GIF ringkas dari klip video singkat.", seoTitle: "Video ke GIF | Kovert", seoDescription: "Konversi klip video menjadi GIF dengan Kovert." },
     },
   },
+  ...(import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true" ? [{
+    slug: "compress-video", category: "video", kind: "video", featured: "shortcut", icon: "film",
+    operation: "compress-video", processingMode: "server", accept: FILE_ACCEPT.video,
+    acceptedSummary: { en: "Video files up to 100 MB", id: "File video hingga 100 MB" },
+    copy: {
+      en: { title: "Compress Video", description: "Reduce MP4 video size with bounded server processing.", seoTitle: "Compress Video | Kovert", seoDescription: "Compress video files with Kovert." },
+      id: { title: "Kompres Video", description: "Kurangi ukuran video MP4 dengan pemrosesan server terbatas.", seoTitle: "Kompres Video | Kovert", seoDescription: "Kompres file video dengan Kovert." },
+    },
+  } satisfies ConverterToolDefinition] : []),
   // Popular Task Shortcuts
   {
     slug: "pdf-to-jpg",
