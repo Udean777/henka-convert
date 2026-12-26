@@ -181,7 +181,7 @@
               }}
             >
               {#if !sharedTargetForKind(kind)}
-                <option value="" disabled>—</option>
+                <option value="" disabled>-</option>
               {/if}
               {#each getFormatsForKind(kind) as format (format.value)}
                 <option value={format.value}>{format.label}</option>

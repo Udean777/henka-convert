@@ -43,19 +43,19 @@ export const siteChrome = {
 export const marketingCopy = {
   en: {
     home: {
-      metaTitle: "Kovert — A file lab that stays yours",
+      metaTitle: "Kovert | Local Browser File Converter",
       metaDescription:
         "Convert images, documents, tables, audio, and video in your browser. Your files stay on your device.",
-      eyebrow: "A small file lab for everyday changes",
-      title: "Give your files a new format.",
+      eyebrow: "Browser file converter",
+      title: "Convert files in your browser.",
       description:
-        "A practical browser-based converter for the files you use every day. Choose a format, make the change, and keep your files on your device.",
-      primaryAction: "Open the file lab",
+        "Convert images, PDFs, documents, tables, audio, and video on your device.",
+      primaryAction: "Open converter",
       secondaryAction: "See supported formats",
-      workbenchLabel: "On the workbench",
-      workbenchTitle: "One place for all the little format fixes.",
+      workbenchLabel: "Workspace",
+      workbenchTitle: "One workspace for everyday formats.",
       workbenchDescription:
-        "Images, PDFs, documents, spreadsheets, audio, and video share one clear workspace. No account or upload queue to manage.",
+        "Images, PDFs, documents, spreadsheets, audio, and video in one place. No account required.",
       categories: [
         {
           eyebrow: "01 / IMAGE",
@@ -104,24 +104,24 @@ export const marketingCopy = {
             "Convert in your browser, then download the finished file.",
         },
       ] satisfies MarketingCard[],
-      privacyLabel: "The local-first promise",
-      privacyTitle: "Your file takes the short route.",
+      privacyLabel: "File privacy",
+      privacyTitle: "Local processing by default.",
       privacyDescription:
-        "Most tools convert files in your browser. Word, PowerPoint, and Excel to PDF tools use server processing when enabled; the page shows that before upload and files are cleaned up after processing.",
+        "Most tools run in your browser. Office-to-PDF and server media tools clearly show when a file is uploaded and delete files automatically.",
       privacyAction: "Read how file privacy works",
-      faqLabel: "Before you start",
-      faqTitle: "A few useful details.",
+      faqLabel: "FAQ",
+      faqTitle: "Common questions",
       faqLink: "Browse help and answers",
-      footerNote: "A local-first file lab. Printed with care.",
+      footerNote: "Local-first file conversion in your browser.",
     },
     formats: {
       metaTitle: "Supported formats | Kovert",
       metaDescription:
         "See which image, PDF, document, spreadsheet, audio, and video formats Kovert can process.",
-      eyebrow: "The format drawer",
-      title: "Know what goes in and what comes out.",
+      eyebrow: "Supported formats",
+      title: "Supported input and output formats",
       description:
-        "Kovert supports everyday formats across six tools. Some conversions have limits or keep only basic content; those notes are listed with each group.",
+        "Supported formats and limits for each tool.",
       groups: [
         {
           eyebrow: "01 / IMAGE",
@@ -182,16 +182,16 @@ export const marketingCopy = {
           output: "MP4, MOV, WebM, MKV, AVI, M4V, 3GP, MPEG, TS, MP3, GIF",
         },
       ],
-      action: "Choose a format and convert",
+      action: "Open converter",
     },
     help: {
       metaTitle: "Help & common questions | Kovert",
       metaDescription:
         "Answers about local file conversion, supported formats, file limits, and common issues.",
-      eyebrow: "Help desk, no ticket queue",
-      title: "A few answers before the next try.",
+      eyebrow: "Help",
+      title: "Common questions",
       description:
-        "Quick notes on how Kovert handles files, what it supports, and what to try when a conversion stops.",
+        "How Kovert handles files, limits, and conversion errors.",
       questions: [
         {
           title: "Are my files uploaded?",
@@ -229,19 +229,19 @@ export const marketingCopy = {
             "Wait for any active conversion to finish, then refresh the page and add the file again. For audio or video, avoid closing the tab while a conversion is running.",
         },
       ] satisfies MarketingQuestion[],
-      contactLabel: "Still stuck?",
-      contactTitle: "Try the file lab again with a smaller sample.",
+      contactLabel: "Still failing?",
+      contactTitle: "Test with a smaller file",
       contactDescription:
-        "A small test file can help tell whether the issue is the format, the file itself, or the device.",
+        "A smaller file helps isolate format or memory issues.",
     },
     privacy: {
       metaTitle: "Privacy | Kovert",
       metaDescription:
         "How Kovert processes browser-local and server-based files and what preferences it saves on your device.",
-      eyebrow: "Privacy, in plain language",
-      title: "You can see where your file is processed.",
+      eyebrow: "Privacy",
+      title: "Where your files are processed",
       description:
-        "Most Kovert tools process files on your device. Word, PowerPoint, and Excel to PDF use server processing when enabled and disclose that before a file is uploaded.",
+        "Most Kovert tools process files on your device. Server-based tools disclose uploads before you start.",
       points: [
         {
           eyebrow: "01 / FILES",
@@ -268,18 +268,18 @@ export const marketingCopy = {
             "The page keeps file data in memory while you work. Remove files or close the page when finished; downloaded results are saved by your browser.",
         },
       ] satisfies MarketingCard[],
-      noteTitle: "A note about this page",
+      noteTitle: "About this summary",
       noteDescription:
-        "Server tools are controlled by an operator feature flag and remain unavailable until their staging checks pass. This summary describes the current file-processing paths and is not legal advice.",
+        "Server tools appear only when enabled. This page summarizes how Kovert handles files and is not legal advice.",
     },
     howItWorks: {
       metaTitle: "How file conversion works | Kovert",
       metaDescription:
         "See the steps behind a Kovert conversion and what happens to your files in the browser.",
-      eyebrow: "From source to result",
-      title: "A clear process from file to result.",
+      eyebrow: "How it works",
+      title: "How conversion works",
       description:
-        "Kovert keeps the workflow short and the conversion close to your file. Choose what you need, check the output, then save it to your device.",
+        "Pick a tool, add your files, choose an output format, and download.",
       steps: [
         {
           eyebrow: "01 / CHOOSE",
@@ -315,49 +315,49 @@ export const marketingCopy = {
     about: {
       metaTitle: "About Kovert",
       metaDescription:
-        "Meet Kovert, a small browser-based file lab built around useful tools and local processing.",
-      eyebrow: "About the file lab",
-      title: "Useful tools, with a little print-room character.",
+        "Meet Kovert, a browser-based file converter built around local processing.",
+      eyebrow: "About",
+      title: "Simple file tools in your browser",
       description:
-        "Kovert is a browser-based file utility for everyday format changes. Simple, fast, and processed locally on your device.",
+        "Kovert converts everyday files in your browser, keeping most processing on your device.",
       principles: [
         {
           eyebrow: "01 / PRACTICAL",
-          title: "Make the next step obvious",
+          title: "Clear workflow",
           description:
-            "Choose a tool, add a file, set the result, and download it. The workbench stays at the center.",
+            "Choose a tool, add files, set the output, and download.",
         },
         {
           eyebrow: "02 / LOCAL",
-          title: "Keep processing close to the file",
+          title: "Local processing by default",
           description:
-            "Conversion runs on your device, without sending the selected file to a conversion server.",
+            "Most conversions run on your device without uploading files.",
         },
         {
-          eyebrow: "03 / HONEST",
-          title: "Show the edges, too",
+          eyebrow: "03 / TRANSPARENT",
+          title: "Clear limits",
           description:
-            "Format notes and file limits are part of the product, especially where conversion can change content.",
+            "Format notes and file limits are shown directly on each tool.",
         },
       ] satisfies MarketingCard[],
-      action: "Go to the file lab",
+      action: "Open converter",
     },
   },
   id: {
     home: {
-      metaTitle: "Kovert — Laboratorium file yang tetap milik Anda",
+      metaTitle: "Kovert | Konverter File Lokal di Browser",
       metaDescription:
         "Ubah gambar, dokumen, tabel, audio, dan video di browser. File tetap di perangkat Anda.",
-      eyebrow: "Laboratorium file untuk kebutuhan sehari-hari",
-      title: "Beri file Anda format baru.",
+      eyebrow: "Konverter file di browser",
+      title: "Konversi file langsung di browser.",
       description:
-        "Konverter praktis di browser untuk file yang Anda gunakan sehari-hari. Pilih format, ubah file, dan simpan semuanya di perangkat Anda.",
-      primaryAction: "Buka lab file",
+        "Konversi gambar, PDF, dokumen, tabel, audio, dan video di perangkat Anda.",
+      primaryAction: "Buka konverter",
       secondaryAction: "Lihat format yang didukung",
-      workbenchLabel: "Di meja kerja",
-      workbenchTitle: "Satu tempat untuk berbagai kebutuhan format.",
+      workbenchLabel: "Ruang kerja",
+      workbenchTitle: "Satu tempat untuk kebutuhan format harian.",
       workbenchDescription:
-        "Gambar, PDF, dokumen, spreadsheet, audio, dan video dalam satu ruang kerja. Tanpa akun atau antrean unggahan.",
+        "Gambar, PDF, dokumen, spreadsheet, audio, dan video dalam satu tempat. Tanpa akun.",
       categories: [
         {
           eyebrow: "01 / GAMBAR",
@@ -404,24 +404,24 @@ export const marketingCopy = {
           description: "Konversi berjalan di browser, lalu unduh hasilnya.",
         },
       ] satisfies MarketingCard[],
-      privacyLabel: "Prinsip lokal-first",
-      privacyTitle: "File Anda menempuh jalur yang singkat.",
+      privacyLabel: "Privasi file",
+      privacyTitle: "Pemrosesan lokal secara bawaan.",
       privacyDescription:
-        "Sebagian besar alat mengonversi file di browser. Alat Word, PowerPoint, dan Excel ke PDF memakai pemrosesan server saat diaktifkan; halaman memberi tahu sebelum file diunggah.",
+        "Sebagian besar alat berjalan di browser. Alat Office ke PDF dan media server memberi tahu sebelum file diunggah dan menghapusnya otomatis.",
       privacyAction: "Baca cara kerja privasi file",
-      faqLabel: "Sebelum mulai",
-      faqTitle: "Beberapa hal yang perlu diketahui.",
+      faqLabel: "FAQ",
+      faqTitle: "Pertanyaan umum",
       faqLink: "Lihat bantuan dan jawaban",
-      footerNote: "Lab file lokal. Dicetak dengan cermat.",
+      footerNote: "Konversi file lokal di browser.",
     },
     formats: {
       metaTitle: "Format yang didukung | Kovert",
       metaDescription:
         "Lihat format gambar, PDF, dokumen, spreadsheet, audio, dan video yang dapat diproses Kovert.",
-      eyebrow: "Laci format",
-      title: "Ketahui apa yang bisa masuk dan keluar.",
+      eyebrow: "Format yang didukung",
+      title: "Format masuk dan keluar yang didukung",
       description:
-        "Kovert mendukung format sehari-hari dalam enam alat. Beberapa konversi memiliki batas atau hanya mempertahankan konten dasar; catatannya ada di tiap kelompok.",
+        "Format dan batasan untuk setiap alat.",
       groups: [
         {
           eyebrow: "01 / GAMBAR",
@@ -482,16 +482,16 @@ export const marketingCopy = {
           output: "MP4, MOV, WebM, MKV, AVI, M4V, 3GP, MPEG, TS, MP3, GIF",
         },
       ],
-      action: "Pilih format dan mulai konversi",
+      action: "Buka konverter",
     },
     help: {
       metaTitle: "Bantuan & pertanyaan umum | Kovert",
       metaDescription:
         "Jawaban tentang konversi file lokal, format yang didukung, batas file, dan kendala umum.",
-      eyebrow: "Meja bantuan, tanpa antrean tiket",
-      title: "Beberapa jawaban sebelum mencoba lagi.",
+      eyebrow: "Bantuan",
+      title: "Pertanyaan umum",
       description:
-        "Catatan singkat tentang cara Kovert menangani file, format yang didukung, dan langkah saat konversi terhenti.",
+        "Cara Kovert memproses file, batas ukuran, dan solusi saat gagal.",
       questions: [
         {
           title: "Apakah file saya diunggah?",
@@ -529,19 +529,19 @@ export const marketingCopy = {
             "Tunggu konversi aktif selesai, lalu muat ulang halaman dan tambahkan file lagi. Untuk audio atau video, jangan tutup tab saat konversi berlangsung.",
         },
       ] satisfies MarketingQuestion[],
-      contactLabel: "Masih terkendala?",
-      contactTitle: "Coba lagi dengan file contoh yang lebih kecil.",
+      contactLabel: "Masih gagal?",
+      contactTitle: "Coba dengan file lebih kecil",
       contactDescription:
-        "File uji kecil membantu mengetahui apakah masalah berasal dari format, file, atau perangkat.",
+        "File kecil membantu memastikan apakah kendalanya ada pada format atau memori perangkat.",
     },
     privacy: {
       metaTitle: "Privasi | Kovert",
       metaDescription:
         "Cara Kovert memproses file secara lokal di browser atau di server, serta preferensi yang disimpan di perangkat Anda.",
-      eyebrow: "Privasi, dengan bahasa sederhana",
-      title: "Anda bisa melihat tempat file diproses.",
+      eyebrow: "Privasi",
+      title: "Tempat file Anda diproses",
       description:
-        "Sebagian besar alat Kovert memproses file di perangkat Anda. Word, PowerPoint, dan Excel ke PDF memakai server saat diaktifkan dan menjelaskannya sebelum file diunggah.",
+        "Sebagian besar alat Kovert memproses file di perangkat Anda. Alat server memberi tahu sebelum unggah dimulai.",
       points: [
         {
           eyebrow: "01 / FILE",
@@ -568,18 +568,18 @@ export const marketingCopy = {
             "Halaman menyimpan data file di memori selama Anda bekerja. Hapus file atau tutup halaman setelah selesai; hasil unduhan disimpan oleh browser.",
         },
       ] satisfies MarketingCard[],
-      noteTitle: "Catatan tentang halaman ini",
+      noteTitle: "Tentang ringkasan ini",
       noteDescription:
-        "Alat server dikendalikan oleh feature flag operator dan tetap tidak tersedia sampai pemeriksaan staging lolos. Ringkasan ini menjelaskan jalur pemrosesan file saat ini dan bukan nasihat hukum.",
+        "Alat server hanya tampil saat diaktifkan. Halaman ini merangkum cara Kovert memproses file dan bukan nasihat hukum.",
     },
     howItWorks: {
       metaTitle: "Cara kerja konversi file | Kovert",
       metaDescription:
         "Lihat langkah konversi Kovert dan cara file Anda diproses di browser.",
-      eyebrow: "Dari file asal ke hasil",
-      title: "Proses yang jelas dari file ke hasil.",
+      eyebrow: "Cara kerja",
+      title: "Cara kerja konversi",
       description:
-        "Kovert membuat alurnya singkat dan proses konversi tetap dekat dengan file Anda. Pilih kebutuhan, periksa hasil, lalu simpan ke perangkat.",
+        "Pilih alat, tambahkan file, tentukan format hasil, lalu unduh.",
       steps: [
         {
           eyebrow: "01 / PILIH",
@@ -615,32 +615,32 @@ export const marketingCopy = {
     about: {
       metaTitle: "Tentang Kovert",
       metaDescription:
-        "Kenali Kovert, lab file kecil di browser dengan alat praktis dan pemrosesan lokal.",
-      eyebrow: "Tentang lab file",
-      title: "Alat yang berguna, dengan karakter ruang cetak.",
+        "Kenali Kovert, konverter file di browser dengan pemrosesan lokal.",
+      eyebrow: "Tentang",
+      title: "Alat konversi file langsung di browser",
       description:
-        "Kovert adalah utilitas file berbasis browser untuk mengubah format sehari-hari. Ringkas, cepat, dan diproses secara lokal di perangkat Anda.",
+        "Kovert mengonversi file sehari-hari di browser, dengan pemrosesan utama langsung di perangkat Anda.",
       principles: [
         {
           eyebrow: "01 / PRAKTIS",
-          title: "Langkah berikutnya harus jelas",
+          title: "Alur yang jelas",
           description:
-            "Pilih alat, tambahkan file, tentukan hasil, lalu unduh. Meja kerja tetap jadi pusatnya.",
+            "Pilih alat, tambahkan file, tentukan hasil, lalu unduh.",
         },
         {
           eyebrow: "02 / LOKAL",
-          title: "Proses file sedekat mungkin",
+          title: "Pemrosesan lokal secara bawaan",
           description:
-            "Konversi berjalan di perangkat Anda tanpa mengirim file pilihan ke server konversi.",
+            "Sebagian besar konversi berjalan di perangkat Anda tanpa mengunggah file.",
         },
         {
-          eyebrow: "03 / JUJUR",
-          title: "Tampilkan batasannya juga",
+          eyebrow: "03 / TRANSPARAN",
+          title: "Batasan yang jelas",
           description:
-            "Catatan format dan batas file adalah bagian dari produk, terutama jika hasil konversi dapat mengubah konten.",
+            "Catatan format dan batas ukuran ditampilkan langsung di setiap alat.",
         },
       ] satisfies MarketingCard[],
-      action: "Buka lab file",
+      action: "Buka konverter",
     },
   },
 } satisfies Record<Language, Record<string, unknown>>;

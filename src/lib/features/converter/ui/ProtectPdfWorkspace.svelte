@@ -15,10 +15,10 @@
 
   const copy = $derived(isId ? {
     select: "Pilih PDF", password: "Password untuk membuka PDF", run: "Lindungi PDF", processing: "Memproses…",
-    privacy: "File diproses di server. Akses unduhan berakhir dalam 15 menit dan file dibersihkan otomatis.", download: "Unduh PDF terlindungi", missing: "Pilih file PDF dan masukkan password.", unavailable: "Layanan server belum dikonfigurasi.", failed: "PDF tidak dapat diproses. Periksa file dan coba lagi.",
+    privacy: "Diproses di server. File dihapus otomatis setelah 15 menit.", download: "Unduh PDF terlindungi", missing: "Pilih file PDF dan masukkan password.", unavailable: "Layanan server belum dikonfigurasi.", failed: "PDF tidak dapat diproses. Periksa file dan coba lagi.",
   } : {
     select: "Choose PDF", password: "Password to open the PDF", run: "Protect PDF", processing: "Processing…",
-    privacy: "Your file is processed on the server. Download access expires after 15 minutes and files are automatically cleaned up.", download: "Download protected PDF", missing: "Choose a PDF and enter a password.", unavailable: "The server service is not configured.", failed: "The PDF could not be processed. Check the file and try again.",
+    privacy: "Processed on the server. Files are deleted automatically after 15 minutes.", download: "Download protected PDF", missing: "Choose a PDF and enter a password.", unavailable: "Server service is not configured.", failed: "Couldn't process this PDF. Check the file and try again.",
   });
 
   async function protect() {

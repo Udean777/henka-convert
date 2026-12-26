@@ -29,7 +29,7 @@
     id
       ? {
           description:
-            "File diproses di server dan dibersihkan otomatis setelah masa akses berakhir. Maksimum 100 MB dan durasi sumber 10 menit.",
+            "Diproses di server lalu dihapus otomatis. Maks. 100 MB, durasi 10 menit.",
           choose: "Pilih video",
           selected: "File dipilih",
           run:
@@ -38,20 +38,21 @@
               : operation === "compress-video"
                 ? "Kompres video"
                 : "Ekstrak MP3",
-    processing: "Memproses video… Proses dapat memerlukan waktu hingga 2 menit; biarkan halaman ini terbuka.",
+          processing: "Memproses…",
+          processingHint: "Proses bisa memakan waktu hingga 2 menit. Biarkan tab ini terbuka.",
           download: "Unduh hasil",
           unavailable: "Layanan server media belum tersedia.",
-          rate: "Batas pemrosesan sementara tercapai. Coba lagi setelah kuota pulih.",
+          rate: "Batas server tercapai. Coba lagi nanti.",
           failed:
-            "Video tidak dapat diproses. Periksa format, durasi, dan track audio/video.",
+            "Video tidak dapat diproses. Periksa format dan durasinya.",
           tooLong: "Durasi video melebihi batas 10 menit.",
           noAudio: "File ini tidak memiliki track audio.",
-          tooLarge: "Hasil melebihi batas ukuran 25 MB.",
-          unsupported: "Container atau codec video ini belum didukung.",
+          tooLarge: "Hasil melebihi batas 25 MB.",
+          unsupported: "Format atau codec video belum didukung.",
         }
       : {
           description:
-            "Your file is processed on the server and automatically cleaned up after access expires. Maximum input is 100 MB and source duration is 10 minutes.",
+            "Processed on the server and deleted automatically. Max 100 MB, 10 min.",
           choose: "Choose video",
           selected: "Selected file",
           run:
@@ -60,16 +61,17 @@
               : operation === "compress-video"
                 ? "Compress video"
                 : "Extract MP3",
-    processing: "Processing video… This may take up to 2 minutes; keep this page open.",
+          processing: "Processing…",
+          processingHint: "This may take up to 2 minutes. Keep this tab open.",
           download: "Download result",
-          unavailable: "The server media service is unavailable.",
-          rate: "The temporary processing limit has been reached. Try again after it resets.",
+          unavailable: "Server media service is unavailable.",
+          rate: "Server limit reached. Try again shortly.",
           failed:
-            "The video could not be processed. Check its format, duration, and audio/video tracks.",
-          tooLong: "The video exceeds the 10-minute duration limit.",
-          noAudio: "This file does not contain an audio track.",
-          tooLarge: "The output exceeds the 25 MB size limit.",
-          unsupported: "This video container or codec is not supported yet.",
+            "Couldn't process this video. Check its format and duration.",
+          tooLong: "Video exceeds the 10-minute limit.",
+          noAudio: "This file has no audio track.",
+          tooLarge: "Output exceeds the 25 MB limit.",
+          unsupported: "Unsupported video format or codec.",
         },
   );
 
@@ -118,7 +120,7 @@
     }
     busy = true;
     error = "";
-    status = copy.processing;
+    status = copy.processingHint;
     clearDownload();
     let objectUrl = "";
     const options =

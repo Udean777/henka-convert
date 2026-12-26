@@ -22,19 +22,19 @@
   let outputName = $state("converted.pdf");
 
   const copy = $derived(isId ? {
-    description: "File diproses di server. Akses unduhan berakhir dalam 15 menit dan file dibersihkan otomatis.",
+    description: "Diproses di server. File dihapus otomatis setelah 15 menit.",
     select: "Pilih file", run: "Konversi ke PDF", processing: "Mengonversi…", download: "Unduh PDF",
-    unavailable: "Layanan server belum tersedia.", rateLimited: "Batas pemrosesan sementara tercapai. Coba lagi setelah kuota pulih.",
+    unavailable: "Layanan server belum tersedia.", rateLimited: "Batas server tercapai. Coba lagi nanti.",
     failed: "File tidak dapat dikonversi. Periksa file lalu coba lagi.",
     external: "Dokumen dengan resource eksternal belum didukung.", active: "Dokumen dengan macro atau konten aktif tidak didukung.",
     tooComplex: "Dokumen ini terlalu kompleks untuk diproses.",
   } : {
-    description: "Your file is processed on the server. Download access expires after 15 minutes and files are automatically cleaned up.",
+    description: "Processed on the server. Files are deleted automatically after 15 minutes.",
     select: "Choose file", run: "Convert to PDF", processing: "Converting…", download: "Download PDF",
-    unavailable: "The server service is unavailable.", rateLimited: "The temporary processing limit has been reached. Try again after it resets.",
-    failed: "The file could not be converted. Check the file and try again.",
-    external: "Documents with external resources are not supported yet.", active: "Documents with macros or active content are not supported.",
-    tooComplex: "This document is too complex to process.",
+    unavailable: "Server service is unavailable.", rateLimited: "Server limit reached. Try again shortly.",
+    failed: "Couldn't convert this file. Check it and try again.",
+    external: "Documents with external resources aren't supported.", active: "Documents with macros or active content aren't supported.",
+    tooComplex: "Document is too complex to process.",
   });
 
   function errorMessage(code: string): string {
