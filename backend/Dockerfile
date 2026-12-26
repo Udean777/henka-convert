@@ -13,7 +13,7 @@ RUN apt-get update \
         libreoffice-writer-nogui=${LIBREOFFICE_VERSION} \
         libreoffice-calc-nogui=${LIBREOFFICE_VERSION} \
         libreoffice-impress-nogui=${LIBREOFFICE_VERSION} \
-        fonts-liberation2 fonts-noto-core \
+        fonts-liberation2 fonts-noto-core fonts-noto-cjk \
     && rm -rf /var/lib/apt/lists/*
 COPY requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir --disable-pip-version-check -r requirements.txt

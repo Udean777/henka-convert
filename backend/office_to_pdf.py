@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import asyncio
 import os
+import posixpath
 import re
 import shutil
 import zipfile
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -14,6 +16,7 @@ DEFAULT_TIMEOUT_SECONDS = 100
 MAX_ARCHIVE_ENTRIES = 10_000
 MAX_UNCOMPRESSED_BYTES = 100 * 1024 * 1024
 MAX_ENTRY_BYTES = 50 * 1024 * 1024
+WIDE_SHEET_MIN_COLUMNS = 9
 
 OFFICE_FORMATS = {
     "docx": "word/document.xml",
@@ -118,6 +121,91 @@ def build_libreoffice_command(
     ]
 
 
+def _column_number(cell_reference: str) -> int:
+    match = re.match(r"\$?([A-Z]+)", cell_reference.upper())
+    if not match:
+        return 0
+    number = 0
+    for character in match.group(1):
+        number = number * 26 + ord(character) - ord("A") + 1
+    return number
+
+
+def configure_wide_xlsx_printing(input_path: Path) -> None:
+    """Fit wide sheets to one landscape page across unless print scaling is explicit."""
+    main_ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    office_rel_ns = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    package_rel_ns = "http://schemas.openxmlformats.org/package/2006/relationships"
+    ET.register_namespace("", main_ns)
+    ET.register_namespace("r", office_rel_ns)
+
+    try:
+        with zipfile.ZipFile(input_path) as source:
+            workbook = ET.fromstring(source.read("xl/workbook.xml"))
+            relationships = ET.fromstring(source.read("xl/_rels/workbook.xml.rels"))
+            targets = {
+                relation.attrib["Id"]: posixpath.normpath(
+                    posixpath.join("xl", relation.attrib["Target"].lstrip("/"))
+                    if not relation.attrib["Target"].startswith("/")
+                    else relation.attrib["Target"].lstrip("/")
+                )
+                for relation in relationships.findall(f"{{{package_rel_ns}}}Relationship")
+                if "Id" in relation.attrib and "Target" in relation.attrib
+            }
+            changed: dict[str, bytes] = {}
+            for sheet in workbook.findall(f".//{{{main_ns}}}sheet"):
+                target = targets.get(sheet.attrib.get(f"{{{office_rel_ns}}}id", ""))
+                if not target or target not in source.namelist():
+                    continue
+                root = ET.fromstring(source.read(target))
+                dimension = root.find(f"{{{main_ns}}}dimension")
+                dimension_ref = dimension.attrib.get("ref", "") if dimension is not None else ""
+                last_cell = dimension_ref.split(":")[-1]
+                if _column_number(last_cell) < WIDE_SHEET_MIN_COLUMNS:
+                    continue
+
+                sheet_properties = root.find(f"{{{main_ns}}}sheetPr")
+                setup_properties = (
+                    sheet_properties.find(f"{{{main_ns}}}pageSetUpPr")
+                    if sheet_properties is not None
+                    else None
+                )
+                page_setup = root.find(f"{{{main_ns}}}pageSetup")
+                if page_setup is not None and "scale" in page_setup.attrib:
+                    continue
+
+                if sheet_properties is None:
+                    sheet_properties = ET.Element(f"{{{main_ns}}}sheetPr")
+                    root.insert(0, sheet_properties)
+                if setup_properties is None:
+                    setup_properties = ET.SubElement(sheet_properties, f"{{{main_ns}}}pageSetUpPr")
+                setup_properties.set("fitToPage", "1")
+
+                if page_setup is None:
+                    page_setup = ET.SubElement(root, f"{{{main_ns}}}pageSetup")
+                if not page_setup.get("orientation"):
+                    page_setup.set("orientation", "landscape")
+                if not page_setup.get("fitToWidth") or page_setup.get("fitToWidth") == "0":
+                    page_setup.set("fitToWidth", "1")
+                    page_setup.set("fitToHeight", "0")
+                changed[target] = ET.tostring(root, encoding="utf-8", xml_declaration=True)
+
+            if not changed:
+                return
+            normalized_path = input_path.with_name(f"{input_path.stem}.normalized{input_path.suffix}")
+            try:
+                with zipfile.ZipFile(normalized_path, "w") as output:
+                    for entry in source.infolist():
+                        output.writestr(entry, changed.get(entry.filename) or source.read(entry))
+                normalized_path.replace(input_path)
+            finally:
+                normalized_path.unlink(missing_ok=True)
+    except OfficeToPdfError:
+        raise
+    except (OSError, KeyError, ValueError, ET.ParseError, zipfile.BadZipFile) as exc:
+        raise OfficeToPdfError(422, "FILE_CONTENT_MISMATCH") from exc
+
+
 async def convert_office_to_pdf(
     input_path: Path,
     job_dir: Path,
@@ -134,6 +222,8 @@ async def convert_office_to_pdf(
     profile_dir.mkdir(mode=0o700)
     converted_input = job_dir / f"input.{format_name}"
     input_path.rename(converted_input)
+    if format_name == "xlsx":
+        configure_wide_xlsx_printing(converted_input)
     output_path = output_dir / f"{converted_input.stem}.pdf"
     command = build_libreoffice_command(binary, converted_input, output_dir, profile_dir)
     clean_env = {

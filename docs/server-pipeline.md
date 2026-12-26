@@ -89,37 +89,37 @@ conversion cases are skipped.
 
 ## Phase 7 local fixture status
 
-On 2026-12-26 WIB, the `linux/amd64` `office-test` Docker target passed all 14
+On 2026-12-26 WIB, the `linux/amd64` `office-test` Docker target passed all 15
 tests, including the conversion matrix. The deterministic local fixtures model
 common document layouts without using user files:
 
 - DOCX: three pages with headings/body text, a table, an embedded image, and
-  explicit page breaks. The PDF retained all page markers and table text.
+  explicit page breaks, Japanese text, and Latin text. The PDF retained all
+  page markers and table text, and embedded a Noto Sans CJK font for Japanese.
 - PPTX: three slides with slide text, a table, and an embedded image. The PDF
-  retained the slide markers and table text.
+  retained the slide markers and table text, and embedded a Noto Sans CJK font
+  for Japanese and Latin text on the first slide.
 - XLSX: Summary and Details sheets, values, a `SUM` formula, a chart, print
   areas, and landscape/fit-to-page settings. The PDF retained both sheet
   markers and the calculated value `84`.
+- Wide XLSX: ten columns without explicit print scaling. The processor applied
+  landscape and fit-to-width settings; all columns rendered on one landscape
+  page and the first/last column markers remained selectable.
 
 Each PDF matched its expected page count, retained the expected text, and
 passed `qpdf --check`; DOCX/PPTX PDFs also retained embedded images. The PPTX
 fixture's table column was widened after Cloud Build exposed marker wrapping in
-LibreOffice text extraction. The corrected fixture passed all 14 tests both
-locally and in Cloud Build. This gives repeatable coverage of common structures,
+LibreOffice text extraction. The corrected fixture and CJK/wide-sheet additions
+passed all 15 tests locally. This gives repeatable coverage of common structures,
 but is not evidence of broad fidelity across documents created by different
-Office applications.
+Office applications. Wide sheets with explicit fixed-scale printing retain those
+user settings; the new defaults apply only when fit-to-width is not configured.
 
-The final runtime target built successfully as `kovert-processor:phase7` at
-977,614,785 bytes (about 978 MB). The test target is about 1.07 GB because it
-adds test-only Python packages; those packages are not in the runtime target.
-The runtime already installs only the Writer/Calc/Impress no-GUI LibreOffice
-packages without recommended packages. LibreOffice accounts for about 234 MB,
-fonts about 63 MB, and documentation about 13 MB in the image. Removing more
-would trade away Office support, font coverage, or license notices; no
-substantial low-risk reduction was identified. On 2026-12-26 WIB, the tested
-image was deployed to staging as revision `kovert-processor-staging-00013-vtr`
-and receives 100% traffic. Cloud Run reports the revision Ready and
-ContainerHealthy, with the existing 150-second timeout and concurrency 1.
+The runtime target built successfully as `kovert-processor:phase7-cjk`. Noto
+CJK adds about 93 MB to the Docker apt-install layer; its installed font
+directory is 89 MB. The test target adds only test dependencies beyond runtime.
+The tested image remains local; staging resources and feature flags were not
+changed during this work.
 
 Additional local verification against the `kovert-processor:phase7` runtime
 container (`linux/amd64`, 512 MiB memory limit) on 2026-12-26 WIB confirmed:
@@ -138,16 +138,15 @@ container (`linux/amd64`, 512 MiB memory limit) on 2026-12-26 WIB confirmed:
 - **Varied layout & fidelity limits**:
   - Multi-feature DOCX (headers/footers, narrow margins, numbered lists, nested
     tables, accented Latin) preserved structure and text cleanly (1 page,
-    10.80s, `qpdf --check` OK), **but CJK text (`日本語テキスト`) fell back to
-    missing-glyph substitution** because the image bundles `fonts-liberation`
-    and `fonts-noto-core` without `fonts-noto-cjk`.
+    10.80s, `qpdf --check` OK). The refreshed DOCX/PPTX fixtures with
+    `日本語テキスト` and Latin text now retain selectable Japanese text and
+    embed Noto Sans CJK fonts; all 15 local Office tests pass.
   - 16:9 widescreen PPTX preserved slide aspect ratio (`960x540pt`), bullets,
     tables, and embedded images (2 pages, 11.18s, `qpdf --check` OK).
-  - Wide 10-column XLSX without print area preserved cross-sheet formulas
-    (`=Details!B2+Details!B3` -> `400`) and number/date formatting, **and
-    auto-split horizontally across 3 portrait A4 pages** plus 1 `Details` page
-    (4 pages total, 10.74s, `qpdf --check` OK). Document this print-area
-    expectation and CJK font limitation before public enablement.
+  - Wide 10-column XLSX without print scaling now defaults to landscape and
+    fit-to-width. The local fixture renders all columns on one landscape page,
+    keeps first/last column markers selectable, and passes `qpdf --check`.
+    Existing explicit fixed-scale page setup remains untouched.
 
 ## Local UI-to-Worker-to-backend smoke status
 

@@ -111,6 +111,7 @@ def build_docx_fixture(path: Path) -> None:
     document = Document()
     document.add_heading("KOERT DOCX FIXTURE", level=1)
     document.add_paragraph("DOCX paragraph retained by conversion.")
+    document.add_paragraph("DOCX_CJK_MARKER 日本語テキスト with Latin text 123.")
     table = document.add_table(rows=2, cols=2)
     table.cell(0, 0).text = "Item"
     table.cell(0, 1).text = "Value"
@@ -138,7 +139,11 @@ def build_pptx_fixture(path: Path) -> None:
         paragraph.text = f"KOERT PPTX SLIDE {index}"
         paragraph.font.size = Pt(28)
         body = slide.shapes.add_textbox(Inches(0.7), Inches(1.7), Inches(8.5), Inches(1))
-        body.text_frame.text = f"PPTX_BODY_MARKER_{index}"
+        body.text_frame.text = (
+            f"PPTX_BODY_MARKER_{index} PPTX_CJK_MARKER 日本語テキスト with Latin text 123."
+            if index == 1
+            else f"PPTX_BODY_MARKER_{index}"
+        )
         if index == 1:
             table = slide.shapes.add_table(2, 2, Inches(0.8), Inches(2.5), Inches(5), Inches(0.8)).table
             table.columns[0].width = Inches(1.0)
@@ -192,11 +197,40 @@ def build_xlsx_fixture(path: Path) -> None:
     workbook.save(path)
 
 
+def build_wide_xlsx_fixture(path: Path) -> None:
+    workbook = openpyxl.Workbook()
+    sheet = workbook.active
+    sheet.title = "Wide Report"
+    sheet.append([f"Column {index}" for index in range(1, 11)])
+    for row in range(1, 13):
+        values = [f"ROW_{row:02d}_COL_{column:02d}" for column in range(1, 11)]
+        if row == 1:
+            values[0] = "WIDE_FIRST_COL"
+            values[-1] = "WIDE_LAST_COL"
+        sheet.append(values)
+    for column in sheet.columns:
+        sheet.column_dimensions[column[0].column_letter].width = 16
+    workbook.save(path)
+
+
+def _pdf_font_names(reader: PdfReader) -> set[str]:
+    names: set[str] = set()
+    for page in reader.pages:
+        fonts = page.get("/Resources").get_object().get("/Font")
+        if not fonts:
+            continue
+        for reference in fonts.get_object().values():
+            font = reference.get_object()
+            if font.get("/BaseFont"):
+                names.add(str(font["/BaseFont"]).split("+")[-1].replace(" ", "").lower())
+    return names
+
+
 @pytest.mark.parametrize(
     ("format_name", "filename", "build_fixture", "expected_pages", "expected_text", "expected_images"),
     [
-        ("docx", "layout.docx", build_docx_fixture, 3, ("DOCX_TABLE_MARKER", "DOCX_PAGE_TWO_MARKER", "DOCX_PAGE_THREE_MARKER"), 1),
-        ("pptx", "slides.pptx", build_pptx_fixture, 3, ("PPTX_TABLE_MARKER", "PPTX_BODY_MARKER_3"), 1),
+        ("docx", "layout.docx", build_docx_fixture, 3, ("DOCX_TABLE_MARKER", "DOCX_PAGE_TWO_MARKER", "DOCX_PAGE_THREE_MARKER", "DOCX_CJK_MARKER", "日本語テキスト"), 1),
+        ("pptx", "slides.pptx", build_pptx_fixture, 3, ("PPTX_TABLE_MARKER", "PPTX_BODY_MARKER_3", "PPTX_CJK_MARKER", "日本語テキスト"), 1),
         ("xlsx", "print-area.xlsx", build_xlsx_fixture, 2, ("XLSX_SUMMARY_MARKER", "XLSX_DETAIL_MARKER", "84"), 0),
     ],
 )
@@ -237,4 +271,27 @@ def test_libreoffice_fixture_matrix_preserves_pages_and_text(
     assert len(reader.pages) == expected_pages
     assert all(marker in extracted_text for marker in expected_text)
     assert image_count >= expected_images
+    if format_name in {"docx", "pptx"}:
+        assert any("notosanscjk" in name for name in _pdf_font_names(reader))
+    subprocess.run(["qpdf", "--check", str(result.output_path)], check=True, capture_output=True, text=True)
+
+
+def test_wide_xlsx_defaults_to_landscape_fit_to_width(tmp_path: Path) -> None:
+    if not shutil.which("soffice") or not shutil.which("qpdf"):
+        pytest.skip("LibreOffice and qpdf are installed by the backend Docker image")
+    job_dir = tmp_path / "wide-xlsx"
+    job_dir.mkdir()
+    input_path = job_dir / "input.bin"
+    build_wide_xlsx_fixture(input_path)
+
+    result = asyncio.run(
+        convert_office_to_pdf(input_path, job_dir, "wide-report.xlsx", timeout_seconds=45)
+    )
+    reader = PdfReader(result.output_path)
+    assert len(reader.pages) == 1
+    page = reader.pages[0]
+    assert float(page.mediabox.width) > float(page.mediabox.height)
+    extracted_text = page.extract_text() or ""
+    assert "WIDE_FIRST_COL" in extracted_text
+    assert "WIDE_LAST_COL" in extracted_text
     subprocess.run(["qpdf", "--check", str(result.output_path)], check=True, capture_output=True, text=True)
