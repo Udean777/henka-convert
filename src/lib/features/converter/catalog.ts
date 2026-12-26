@@ -43,7 +43,13 @@ export type ToolOperation =
   | "split-pdf"
   | "rotate-pdf"
   | "extract-audio"
-  | "video-to-gif";
+  | "video-to-gif"
+  | "compress-pdf"
+  | "protect-pdf"
+  | "docx-to-pdf"
+  | "pptx-to-pdf"
+  | "xlsx-to-pdf"
+  | "compress-video";
 
 export interface ToolOperationConfig {
   minFiles?: number;
@@ -133,7 +139,6 @@ export const TOOL_CATEGORY_MAP: Record<ToolCategoryId, ToolCategoryMeta> =
   ) as Record<ToolCategoryId, ToolCategoryMeta>;
 
 const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
-  // 6 Core Category Tools
   {
     slug: "image-converter",
     category: "image",
@@ -149,16 +154,16 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
       en: {
         title: "Image Converter",
         description:
-          "Convert JPG, PNG, WebP, AVIF, HEIC, SVG, and more directly in your browser.",
-        seoTitle: "Image Converter — Local Browser Tool | Kovert",
+          "Convert JPG, PNG, WebP, AVIF, HEIC, and SVG locally.",
+        seoTitle: "Image Converter | Kovert",
         seoDescription:
           "Convert JPG, PNG, WebP, AVIF, HEIC, SVG, TIFF, BMP, GIF, ICO, and JPEG XL images locally on your device.",
       },
       id: {
         title: "Konverter Gambar",
         description:
-          "Konversi JPG, PNG, WebP, AVIF, HEIC, SVG, dan lainnya langsung di browser.",
-        seoTitle: "Konverter Gambar — Alat Lokal Browser | Kovert",
+          "Konversi JPG, PNG, WebP, AVIF, HEIC, dan SVG secara lokal.",
+        seoTitle: "Konverter Gambar | Kovert",
         seoDescription:
           "Konversi gambar JPG, PNG, WebP, AVIF, HEIC, SVG, TIFF, BMP, GIF, ICO, dan JPEG XL secara lokal di perangkat Anda.",
       },
@@ -180,7 +185,7 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
         title: "PDF Converter",
         description:
           "Export PDF pages to JPG, PNG, or WebP images, or extract selectable text.",
-        seoTitle: "PDF Converter — Local Browser Tool | Kovert",
+        seoTitle: "PDF Converter | Kovert",
         seoDescription:
           "Export PDF pages to JPG, PNG, or WebP images or extract text locally in your browser without uploading files.",
       },
@@ -188,7 +193,7 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
         title: "Konverter PDF",
         description:
           "Ekspor halaman PDF ke gambar JPG, PNG, atau WebP, atau ambil teks dari PDF.",
-        seoTitle: "Konverter PDF — Alat Lokal Browser | Kovert",
+        seoTitle: "Konverter PDF | Kovert",
         seoDescription:
           "Ekspor halaman PDF ke gambar JPG, PNG, atau WebP atau ekstrak teks secara lokal di browser tanpa unggah file.",
       },
@@ -210,7 +215,7 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
         title: "Document Converter",
         description:
           "Convert between DOCX, Markdown, HTML, and plain text documents locally.",
-        seoTitle: "Document Converter — Local Browser Tool | Kovert",
+        seoTitle: "Document Converter | Kovert",
         seoDescription:
           "Convert DOCX, Markdown, HTML, and TXT documents locally in your browser with no file uploads.",
       },
@@ -218,7 +223,7 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
         title: "Konverter Dokumen",
         description:
           "Ubah dokumen antara DOCX, Markdown, HTML, dan teks biasa secara lokal.",
-        seoTitle: "Konverter Dokumen — Alat Lokal Browser | Kovert",
+        seoTitle: "Konverter Dokumen | Kovert",
         seoDescription:
           "Konversi dokumen DOCX, Markdown, HTML, dan TXT secara lokal di browser tanpa mengunggah file.",
       },
@@ -241,7 +246,7 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
         description:
           "Convert CSV, Excel (XLSX/XLS), ODS, JSON, TSV, and HTML tables.",
         seoTitle:
-          "Spreadsheet & Data Converter — Local Browser Tool | Kovert",
+          "Spreadsheet & Data Converter | Kovert",
         seoDescription:
           "Convert CSV, TSV, JSON, XLSX, XLS, ODS, and HTML tables locally in your browser.",
       },
@@ -250,7 +255,7 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
         description:
           "Konversi CSV, Excel (XLSX/XLS), ODS, JSON, TSV, dan tabel HTML.",
         seoTitle:
-          "Konverter Tabel & Data — Alat Lokal Browser | Kovert",
+          "Konverter Tabel & Data | Kovert",
         seoDescription:
           "Konversi CSV, TSV, JSON, XLSX, XLS, ODS, dan tabel HTML secara lokal di browser.",
       },
@@ -272,7 +277,7 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
         title: "Audio Converter",
         description:
           "Convert MP3, WAV, M4A, OGG, FLAC, AIFF, and WMA files on your device.",
-        seoTitle: "Audio Converter — Local Browser Tool | Kovert",
+        seoTitle: "Audio Converter | Kovert",
         seoDescription:
           "Convert MP3, WAV, M4A, OGG, FLAC, AIFF, and WMA audio files locally in your browser.",
       },
@@ -280,7 +285,7 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
         title: "Konverter Audio",
         description:
           "Konversi file MP3, WAV, M4A, OGG, FLAC, AIFF, dan WMA di perangkat Anda.",
-        seoTitle: "Konverter Audio — Alat Lokal Browser | Kovert",
+        seoTitle: "Konverter Audio | Kovert",
         seoDescription:
           "Konversi file audio MP3, WAV, M4A, OGG, FLAC, AIFF, dan WMA secara lokal di browser.",
       },
@@ -302,7 +307,7 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
         title: "Video Converter",
         description:
           "Convert short MP4, MOV, WebM, MKV, and AVI clips in a local worker.",
-        seoTitle: "Video Converter — Local Browser Tool | Kovert",
+        seoTitle: "Video Converter | Kovert",
         seoDescription:
           "Convert MP4, MOV, WebM, MKV, AVI, and other short video clips locally in your browser.",
       },
@@ -310,14 +315,116 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
         title: "Konverter Video",
         description:
           "Konversi klip singkat MP4, MOV, WebM, MKV, dan AVI secara lokal.",
-        seoTitle: "Konverter Video — Alat Lokal Browser | Kovert",
+        seoTitle: "Konverter Video | Kovert",
         seoDescription:
           "Konversi klip video MP4, MOV, WebM, MKV, AVI, dan format lainnya secara lokal di browser.",
       },
     },
   },
 
-  // Popular Task Shortcuts
+  {
+    slug: "merge-pdf", category: "pdf", kind: "pdf", featured: "shortcut", icon: "file-text",
+    operation: "merge-pdf", operationConfig: { minFiles: 2, multiFile: true }, accept: FILE_ACCEPT.pdf,
+    acceptedSummary: { en: "Merge multiple PDF files", id: "Gabungkan beberapa file PDF" },
+    copy: {
+      en: { title: "Merge PDF", description: "Combine PDF files in your chosen order.", seoTitle: "Merge PDF | Kovert", seoDescription: "Combine PDF files locally in your browser." },
+      id: { title: "Gabungkan PDF", description: "Gabungkan file PDF sesuai urutan pilihan Anda.", seoTitle: "Gabungkan PDF | Kovert", seoDescription: "Gabungkan file PDF secara lokal di browser." },
+    },
+  },
+  {
+    slug: "split-pdf", category: "pdf", kind: "pdf", featured: "shortcut", icon: "file-text",
+    operation: "split-pdf", operationConfig: { minFiles: 1 }, accept: FILE_ACCEPT.pdf,
+    acceptedSummary: { en: "PDF files → page ranges", id: "File PDF → rentang halaman" },
+    copy: {
+      en: { title: "Split PDF", description: "Extract page ranges into separate PDF files.", seoTitle: "Split PDF | Kovert", seoDescription: "Split PDF pages into separate files locally in your browser." },
+      id: { title: "Pisahkan PDF", description: "Ekstrak rentang halaman menjadi file PDF terpisah.", seoTitle: "Pisahkan PDF | Kovert", seoDescription: "Pisahkan halaman PDF secara lokal di browser." },
+    },
+  },
+  {
+    slug: "rotate-pdf", category: "pdf", kind: "pdf", featured: "shortcut", icon: "file-text",
+    operation: "rotate-pdf", operationConfig: { minFiles: 1 }, accept: FILE_ACCEPT.pdf,
+    acceptedSummary: { en: "PDF files → rotate pages", id: "File PDF → putar halaman" },
+    copy: {
+      en: { title: "Rotate PDF", description: "Rotate all pages or selected pages in a PDF.", seoTitle: "Rotate PDF | Kovert", seoDescription: "Rotate PDF pages locally in your browser." },
+      id: { title: "Putar PDF", description: "Putar semua atau halaman tertentu dalam PDF.", seoTitle: "Putar PDF | Kovert", seoDescription: "Putar halaman PDF secara lokal di browser." },
+    },
+  },
+  {
+    slug: "compress-pdf", category: "pdf", kind: "pdf", featured: "shortcut", icon: "file-text",
+    operation: "compress-pdf", accept: FILE_ACCEPT.pdf, processingMode: "server",
+    acceptedSummary: { en: "PDF files up to 25 MB", id: "File PDF hingga 25 MB" },
+    copy: {
+      en: { title: "Compress PDF", description: "Reduce PDF file size with a quality preset.", seoTitle: "Compress PDF | Kovert", seoDescription: "Compress a PDF with screen, ebook, or printer quality." },
+      id: { title: "Kompres PDF", description: "Kurangi ukuran file PDF dengan preset kualitas.", seoTitle: "Kompres PDF | Kovert", seoDescription: "Kompres PDF dengan kualitas layar, ebook, atau cetak." },
+    },
+  },
+  {
+    slug: "protect-pdf", category: "pdf", kind: "pdf", featured: "shortcut", icon: "file-text",
+    operation: "protect-pdf", accept: FILE_ACCEPT.pdf, processingMode: "server",
+    acceptedSummary: { en: "PDF files up to 25 MB", id: "File PDF hingga 25 MB" },
+    copy: {
+      en: { title: "Protect PDF", description: "Add an open password to a PDF document.", seoTitle: "Protect PDF | Kovert", seoDescription: "Protect a PDF with a password." },
+      id: { title: "Lindungi PDF", description: "Tambahkan password untuk membuka dokumen PDF.", seoTitle: "Lindungi PDF | Kovert", seoDescription: "Lindungi PDF dengan password." },
+    },
+  },
+  {
+    slug: "docx-to-pdf", category: "document", kind: "docx", featured: "shortcut", icon: "file-type",
+    operation: "docx-to-pdf", accept: ".docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document", processingMode: "server",
+    acceptedSummary: { en: "Word documents (.docx) up to 25 MB", id: "Dokumen Word (.docx) hingga 25 MB" },
+    copy: {
+      en: { title: "Word to PDF", description: "Convert a Word document to PDF on the server.", seoTitle: "Word to PDF | Kovert", seoDescription: "Convert DOCX documents to PDF with Kovert." },
+      id: { title: "Word ke PDF", description: "Ubah dokumen Word menjadi PDF di server.", seoTitle: "Word ke PDF | Kovert", seoDescription: "Ubah dokumen DOCX menjadi PDF dengan Kovert." },
+    },
+  },
+  {
+    slug: "pptx-to-pdf", category: "document", kind: "docx", featured: "shortcut", icon: "file-type",
+    operation: "pptx-to-pdf", accept: ".pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation", processingMode: "server",
+    acceptedSummary: { en: "PowerPoint presentations (.pptx) up to 25 MB", id: "Presentasi PowerPoint (.pptx) hingga 25 MB" },
+    copy: {
+      en: { title: "PowerPoint to PDF", description: "Convert PowerPoint slides to PDF on the server.", seoTitle: "PowerPoint to PDF | Kovert", seoDescription: "Convert PPTX presentations to PDF with Kovert." },
+      id: { title: "PowerPoint ke PDF", description: "Ubah slide PowerPoint menjadi PDF di server.", seoTitle: "PowerPoint ke PDF | Kovert", seoDescription: "Ubah presentasi PPTX menjadi PDF dengan Kovert." },
+    },
+  },
+  {
+    slug: "xlsx-to-pdf", category: "document", kind: "docx", featured: "shortcut", icon: "file-spreadsheet",
+    operation: "xlsx-to-pdf", accept: ".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", processingMode: "server",
+    acceptedSummary: { en: "Excel workbooks (.xlsx) up to 25 MB", id: "Workbook Excel (.xlsx) hingga 25 MB" },
+    copy: {
+      en: { title: "Excel to PDF", description: "Convert an Excel workbook to PDF on the server.", seoTitle: "Excel to PDF | Kovert", seoDescription: "Convert XLSX workbooks to PDF with Kovert." },
+      id: { title: "Excel ke PDF", description: "Ubah workbook Excel menjadi PDF di server.", seoTitle: "Excel ke PDF | Kovert", seoDescription: "Ubah workbook XLSX menjadi PDF dengan Kovert." },
+    },
+  },
+  {
+    slug: "mp4-to-mp3", category: "video", kind: "video", featured: "shortcut", icon: "film",
+    operation: "extract-audio", processingMode: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true" ? "server" : "local", accept: FILE_ACCEPT.video,
+    acceptedSummary: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true"
+      ? { en: "Video files up to 100 MB → MP3 audio", id: "File video hingga 100 MB → audio MP3" }
+      : { en: "Video files → MP3 audio", id: "File video → audio MP3" },
+    copy: {
+      en: { title: "MP4 to MP3", description: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true" ? "Extract MP3 audio from a video on the server." : "Extract audio from a video as an MP3 file.", seoTitle: "MP4 to MP3 | Kovert", seoDescription: "Extract MP3 audio from a video with Kovert." },
+      id: { title: "MP4 ke MP3", description: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true" ? "Ekstrak audio MP3 dari video di server." : "Ekstrak audio dari video menjadi file MP3.", seoTitle: "MP4 ke MP3 | Kovert", seoDescription: "Ekstrak audio MP3 dari video dengan Kovert." },
+    },
+  },
+  {
+    slug: "video-to-gif", category: "video", kind: "video", featured: "shortcut", icon: "film",
+    operation: "video-to-gif", processingMode: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true" ? "server" : "local", accept: FILE_ACCEPT.video,
+    acceptedSummary: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true"
+      ? { en: "Video clips up to 100 MB → GIF", id: "Klip video hingga 100 MB → GIF" }
+      : { en: "Short video clips → GIF", id: "Klip video singkat → GIF" },
+    copy: {
+      en: { title: "Video to GIF", description: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true" ? "Create a GIF from a video clip on the server." : "Create a compact GIF from a short video clip.", seoTitle: "Video to GIF | Kovert", seoDescription: "Convert a video clip to GIF with Kovert." },
+      id: { title: "Video ke GIF", description: import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true" ? "Buat GIF dari klip video di server." : "Buat GIF ringkas dari klip video singkat.", seoTitle: "Video ke GIF | Kovert", seoDescription: "Konversi klip video menjadi GIF dengan Kovert." },
+    },
+  },
+  ...(import.meta.env.VITE_MEDIA_FFMPEG_ENABLED === "true" ? [{
+    slug: "compress-video", category: "video", kind: "video", featured: "shortcut", icon: "film",
+    operation: "compress-video", processingMode: "server", accept: FILE_ACCEPT.video,
+    acceptedSummary: { en: "Video files up to 100 MB", id: "File video hingga 100 MB" },
+    copy: {
+      en: { title: "Compress Video", description: "Reduce MP4 video size on the server.", seoTitle: "Compress Video | Kovert", seoDescription: "Compress video files with Kovert." },
+      id: { title: "Kompres Video", description: "Kurangi ukuran video MP4 di server.", seoTitle: "Kompres Video | Kovert", seoDescription: "Kompres file video dengan Kovert." },
+    },
+  } satisfies ConverterToolDefinition] : []),
   {
     slug: "pdf-to-jpg",
     category: "pdf",
@@ -334,14 +441,14 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
       en: {
         title: "PDF to JPG",
         description: "Turn each page of a PDF document into a JPG image.",
-        seoTitle: "PDF to JPG Converter — Free & Local | Kovert",
+        seoTitle: "PDF to JPG Converter | Kovert",
         seoDescription:
           "Convert PDF pages to JPG images locally in your browser. Fast, private, and no file uploads.",
       },
       id: {
         title: "PDF ke JPG",
         description: "Ubah setiap halaman dokumen PDF menjadi gambar JPG.",
-        seoTitle: "Konverter PDF ke JPG — Gratis & Lokal | Kovert",
+        seoTitle: "Konverter PDF ke JPG | Kovert",
         seoDescription:
           "Ubah halaman PDF menjadi gambar JPG secara lokal di browser. Cepat, privat, tanpa unggah file.",
       },
@@ -363,14 +470,14 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
       en: {
         title: "PDF to PNG",
         description: "Export crisp lossless PNG images from every PDF page.",
-        seoTitle: "PDF to PNG Converter — Free & Local | Kovert",
+        seoTitle: "PDF to PNG Converter | Kovert",
         seoDescription:
           "Export PDF pages to lossless PNG images locally on your device with zero uploads.",
       },
       id: {
         title: "PDF ke PNG",
         description: "Ekspor gambar PNG tajam dari setiap halaman PDF.",
-        seoTitle: "Konverter PDF ke PNG — Gratis & Lokal | Kovert",
+        seoTitle: "Konverter PDF ke PNG | Kovert",
         seoDescription:
           "Ekspor halaman PDF menjadi gambar PNG tajam secara lokal di perangkat Anda tanpa unggah.",
       },
@@ -392,14 +499,14 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
       en: {
         title: "HEIC to JPG",
         description: "Convert iPhone HEIC and HEIF photos to standard JPG.",
-        seoTitle: "HEIC to JPG Converter — Free & Local | Kovert",
+        seoTitle: "HEIC to JPG Converter | Kovert",
         seoDescription:
           "Convert HEIC and HEIF photos to JPG locally in your browser without sending photos to a server.",
       },
       id: {
         title: "HEIC ke JPG",
         description: "Ubah foto HEIC dan HEIF dari iPhone menjadi JPG standar.",
-        seoTitle: "Konverter HEIC ke JPG — Gratis & Lokal | Kovert",
+        seoTitle: "Konverter HEIC ke JPG | Kovert",
         seoDescription:
           "Ubah foto HEIC dan HEIF menjadi JPG secara lokal di browser tanpa mengirim foto ke server.",
       },
@@ -421,8 +528,8 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
       en: {
         title: "PNG to WebP",
         description:
-          "Shrink PNG images into modern WebP files while keeping transparency.",
-        seoTitle: "PNG to WebP Converter — Free & Local | Kovert",
+          "Convert PNG images to WebP while keeping transparency.",
+        seoTitle: "PNG to WebP Converter | Kovert",
         seoDescription:
           "Convert PNG images to lightweight WebP files locally in your browser with transparency preserved.",
       },
@@ -430,7 +537,7 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
         title: "PNG ke WebP",
         description:
           "Perkecil gambar PNG menjadi WebP modern dengan transparansi tetap terjaga.",
-        seoTitle: "Konverter PNG ke WebP — Gratis & Lokal | Kovert",
+        seoTitle: "Konverter PNG ke WebP | Kovert",
         seoDescription:
           "Konversi gambar PNG ke WebP yang lebih ringan secara lokal di browser.",
       },
@@ -451,15 +558,15 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
     copy: {
       en: {
         title: "JPG to PNG",
-        description: "Convert JPEG photos to lossless PNG files in seconds.",
-        seoTitle: "JPG to PNG Converter — Free & Local | Kovert",
+        description: "Convert JPEG photos to PNG.",
+        seoTitle: "JPG to PNG Converter | Kovert",
         seoDescription:
           "Convert JPG and JPEG images to PNG format locally in your browser.",
       },
       id: {
         title: "JPG ke PNG",
-        description: "Konversi foto JPEG ke format PNG secara instan.",
-        seoTitle: "Konverter JPG ke PNG — Gratis & Lokal | Kovert",
+        description: "Konversi foto JPEG ke format PNG.",
+        seoTitle: "Konverter JPG ke PNG | Kovert",
         seoDescription:
           "Konversi gambar JPG dan JPEG ke format PNG secara lokal di browser.",
       },
@@ -481,14 +588,14 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
       en: {
         title: "Image to PDF",
         description: "Wrap JPG, PNG, WebP, or HEIC images into PDF files.",
-        seoTitle: "Image to PDF Converter — Free & Local | Kovert",
+        seoTitle: "Image to PDF Converter | Kovert",
         seoDescription:
           "Convert JPG, PNG, WebP, and HEIC images into PDF documents locally on your device.",
       },
       id: {
         title: "Gambar ke PDF",
         description: "Ubah gambar JPG, PNG, WebP, atau HEIC menjadi file PDF.",
-        seoTitle: "Konverter Gambar ke PDF — Gratis & Lokal | Kovert",
+        seoTitle: "Konverter Gambar ke PDF | Kovert",
         seoDescription:
           "Konversi gambar JPG, PNG, WebP, dan HEIC menjadi dokumen PDF secara lokal di perangkat Anda.",
       },
@@ -511,16 +618,16 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
       en: {
         title: "DOCX to Markdown",
         description:
-          "Convert Word documents into clean Markdown text for docs and repos.",
-        seoTitle: "DOCX to Markdown Converter — Free & Local | Kovert",
+          "Convert Word (.docx) documents to Markdown.",
+        seoTitle: "DOCX to Markdown Converter | Kovert",
         seoDescription:
           "Convert Microsoft Word DOCX documents into clean Markdown (.md) locally in your browser.",
       },
       id: {
         title: "DOCX ke Markdown",
         description:
-          "Ubah dokumen Word menjadi teks Markdown bersih untuk dokumentasi.",
-        seoTitle: "Konverter DOCX ke Markdown — Gratis & Lokal | Kovert",
+          "Ubah dokumen Word (.docx) menjadi Markdown.",
+        seoTitle: "Konverter DOCX ke Markdown | Kovert",
         seoDescription:
           "Ubah dokumen Word DOCX menjadi Markdown (.md) secara lokal di browser.",
       },
@@ -542,14 +649,14 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
       en: {
         title: "Markdown to DOCX",
         description: "Turn Markdown notes into editable Word (.docx) files.",
-        seoTitle: "Markdown to DOCX Converter — Free & Local | Kovert",
+        seoTitle: "Markdown to DOCX Converter | Kovert",
         seoDescription:
           "Convert Markdown (.md) files into Microsoft Word DOCX documents locally in your browser.",
       },
       id: {
         title: "Markdown ke DOCX",
         description: "Ubah catatan Markdown menjadi file Word (.docx).",
-        seoTitle: "Konverter Markdown ke DOCX — Gratis & Lokal | Kovert",
+        seoTitle: "Konverter Markdown ke DOCX | Kovert",
         seoDescription:
           "Konversi file Markdown (.md) menjadi dokumen Word DOCX secara lokal di browser.",
       },
@@ -571,14 +678,14 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
       en: {
         title: "CSV to XLSX",
         description: "Convert CSV files into formatted Excel (.xlsx) workbooks.",
-        seoTitle: "CSV to XLSX Converter — Free & Local | Kovert",
+        seoTitle: "CSV to XLSX Converter | Kovert",
         seoDescription:
           "Convert CSV files to Excel XLSX spreadsheets locally in your browser without uploading data.",
       },
       id: {
         title: "CSV ke XLSX",
         description: "Ubah file CSV menjadi workbook Excel (.xlsx).",
-        seoTitle: "Konverter CSV ke XLSX — Gratis & Lokal | Kovert",
+        seoTitle: "Konverter CSV ke XLSX | Kovert",
         seoDescription:
           "Konversi file CSV menjadi spreadsheet Excel XLSX secara lokal di browser tanpa unggah data.",
       },
@@ -601,14 +708,14 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
       en: {
         title: "XLSX to CSV",
         description: "Export any worksheet from an Excel file to plain CSV.",
-        seoTitle: "XLSX to CSV Converter — Free & Local | Kovert",
+        seoTitle: "XLSX to CSV Converter | Kovert",
         seoDescription:
           "Export Excel XLSX and XLS spreadsheets to CSV locally in your browser.",
       },
       id: {
         title: "XLSX ke CSV",
         description: "Ekspor sheet dari file Excel menjadi file CSV.",
-        seoTitle: "Konverter XLSX ke CSV — Gratis & Lokal | Kovert",
+        seoTitle: "Konverter XLSX ke CSV | Kovert",
         seoDescription:
           "Ekspor spreadsheet Excel XLSX dan XLS ke CSV secara lokal di browser.",
       },
@@ -631,7 +738,7 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
         title: "WAV to MP3",
         description:
           "Compress large WAV recordings into portable MP3 audio files.",
-        seoTitle: "WAV to MP3 Converter — Free & Local | Kovert",
+        seoTitle: "WAV to MP3 Converter | Kovert",
         seoDescription:
           "Convert WAV audio files to smaller MP3 files locally in your browser.",
       },
@@ -639,7 +746,7 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
         title: "WAV ke MP3",
         description:
           "Kompres rekaman WAV berukuran besar menjadi file audio MP3.",
-        seoTitle: "Konverter WAV ke MP3 — Gratis & Lokal | Kovert",
+        seoTitle: "Konverter WAV ke MP3 | Kovert",
         seoDescription:
           "Konversi file audio WAV menjadi MP3 yang lebih ringkas secara lokal di browser.",
       },
@@ -661,16 +768,16 @@ const TOOL_DEFINITIONS: readonly ConverterToolDefinition[] = [
       en: {
         title: "MOV to MP4",
         description:
-          "Convert QuickTime MOV clips into widely compatible MP4 videos.",
-        seoTitle: "MOV to MP4 Converter — Free & Local | Kovert",
+          "Convert QuickTime MOV clips to MP4.",
+        seoTitle: "MOV to MP4 Converter | Kovert",
         seoDescription:
           "Convert QuickTime MOV video clips to MP4 locally in your browser.",
       },
       id: {
         title: "MOV ke MP4",
         description:
-          "Konversi klip QuickTime MOV menjadi video MP4 yang kompatibel di semua perangkat.",
-        seoTitle: "Konverter MOV ke MP4 — Gratis & Lokal | Kovert",
+          "Konversi klip QuickTime MOV ke MP4.",
+        seoTitle: "Konverter MOV ke MP4 | Kovert",
         seoDescription:
           "Konversi klip video QuickTime MOV ke MP4 secara lokal di browser.",
       },

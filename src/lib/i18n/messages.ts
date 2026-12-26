@@ -48,22 +48,22 @@ export const messages = {
     transparencyNote:
       "JPEG, BMP, and GIF outputs use a white background for transparent areas.",
     docxNote:
-      "Document conversion keeps basic text and headings. Formatting and images may change. We remove code that could run when you open an HTML file.",
+      "Keeps basic text and headings; complex layouts may change. Scripts in HTML files are stripped.",
     documentWorkerUnsupported:
-      "Document conversion couldn't start in this browser. Try another browser or file.",
+      "Document conversion couldn't start in this browser.",
     documentTooLarge: "Document files must be 20 MB or smaller.",
     documentOutputTooLarge:
-      "This document is too large to convert on this device. Try a smaller file.",
+      "This document is too large to convert on this device.",
     documentInputUnsupported:
-      "This file is not a supported DOCX, HTML, TXT, or Markdown document.",
+      "Unsupported document. Use DOCX, HTML, TXT, or Markdown.",
     documentConversionFailed:
-      "We couldn't convert this document. Check that it opens on your device, then try again.",
+      "Couldn't convert this document. Check that it opens and try again.",
     pdfTextNote:
-      "This works when you can select text in the PDF. Scanned pages need text recognition, which isn't available here.",
+      "Works only on PDFs with selectable text. Scanned pages (OCR) aren't supported.",
     pdfNoSelectableText:
-      "This PDF has no selectable text. Scanned pages can't be converted to text.",
+      "No selectable text found. Scanned PDFs aren't supported.",
     pdfPageImageUnavailable:
-      "We couldn't create an image from this PDF page. Try another format.",
+      "Couldn't render this PDF page. Try another format.",
     addFiles: "Add files",
     clear: "Clear all",
     convert: "Convert",
@@ -79,8 +79,8 @@ export const messages = {
     convertedFiles: "Converted files",
     remove: "Remove",
     ready: "Ready",
-    preparingEngine: "Preparing conversion engine…",
-    converting: "Converting file…",
+    preparingEngine: "Preparing…",
+    converting: "Converting…",
     complete: "Done",
     failed: "Failed",
     noFiles: "No files added yet.",
@@ -89,19 +89,19 @@ export const messages = {
     imageOutput:
       "JPEG, PNG, WebP, AVIF, HEIC, BMP, TIFF, GIF, ICO, JPEG XL, SVG, or PDF",
     imageInputUnsupported:
-      "We couldn't open this image. It may be damaged or in a format we can't read.",
+      "Couldn't open this image. It may be damaged or unsupported.",
     imageOutputUnsupported:
-      "We couldn't save this image in that format. Try another format.",
+      "Couldn't save in this format. Try another.",
     imageWorkerUnsupported:
-      "Image conversion couldn't start in this browser. Try another browser or file.",
+      "Image conversion couldn't start in this browser.",
     imageTooLarge:
-      "This image is too large to convert on this device. Try a smaller image.",
-    invalidSvg: "This SVG file is invalid or could not be read.",
-    svgUnsupported: "We couldn't open this SVG. Try another image format.",
+      "Image is too large to convert on this device.",
+    invalidSvg: "Invalid or unreadable SVG file.",
+    svgUnsupported: "Couldn't open this SVG. Try another format.",
     svgDimensionsMissing:
-      "This SVG is missing its image size, so we can't convert it.",
+      "SVG is missing its dimensions and can't be converted.",
     imageConversionFailed:
-      "We couldn't convert this image. Check that it opens, then try another format.",
+      "Couldn't convert this image. Try another format.",
     svgWidth: "Image width",
     svgWidthHint: "pixels. We'll adjust the height to match.",
     svgOutputNote:
@@ -111,85 +111,85 @@ export const messages = {
     pdfOutput: "Each PDF page becomes a separate image file.",
     docxOutput: "DOCX, HTML, plain text, or Markdown",
     videoLimitsNote:
-      "Videos can be up to 20 MB and 60 seconds. We automatically resize very large videos. Before your first audio or video conversion, your browser downloads extra tools. This can take longer on a slow connection. Your video stays on your device.",
+      "Max 20 MB and 60 seconds. Large videos are resized automatically. The first media conversion downloads the local engine (~31 MB).",
     videoInputUnsupported:
-      "We couldn't open this video. It may be damaged or use a format we can't read.",
+      "Couldn't open this video. It may be damaged or unsupported.",
     videoOutputUnsupported:
-      "We couldn't save this video in that format. Try another format.",
+      "Couldn't save in this video format. Try another.",
     videoWorkerUnsupported:
-      "Video conversion couldn't start in this browser. Try another browser or file.",
-    videoTooLarge: "This video is over the 20 MB limit. Choose a smaller file.",
+      "Video conversion couldn't start in this browser.",
+    videoTooLarge: "Video exceeds the 20 MB limit.",
     videoTooLong:
-      "This video is longer than 60 seconds. Choose a shorter clip.",
+      "Video exceeds the 60-second limit.",
     videoOutputTooLarge:
-      "The converted video would be too large to save. Try a shorter clip.",
+      "Converted video is too large to save. Try a shorter clip.",
     videoDurationUnavailable:
-      "We couldn't read how long this video is. Check that it plays, then try again.",
+      "Couldn't read video duration. Check that it plays and try again.",
     videoResolutionTooLarge:
-      "This video is too large to convert on this device. Try a shorter clip or a smaller video.",
+      "Video resolution is too large for this device. Try a shorter or smaller clip.",
     videoConversionFailed:
-      "We couldn't convert this video. Check that it plays, then try another format.",
+      "Couldn't convert this video. Try another format.",
     audioLimitsNote:
-      "Audio files can be up to 20 MB and 10 minutes. Before your first audio or video conversion, your browser downloads extra tools. This can take longer on a slow connection. Your audio stays on your device.",
+      "Max 20 MB and 10 minutes. The first media conversion downloads the local engine (~31 MB).",
     audioWavNote:
-      "WAV files can be much larger than the original. Choose MP3 for a smaller file.",
+      "WAV files are larger than the original. Choose MP3 for a smaller file.",
     audioInputUnsupported:
-      "We couldn't open this audio file. It may be damaged or in a format we can't read.",
+      "Couldn't open this audio file. It may be damaged or unsupported.",
     audioOutputUnsupported:
-      "We couldn't save this audio in that format. Try another format.",
+      "Couldn't save in this audio format. Try another.",
     audioWorkerUnsupported:
-      "Audio conversion couldn't start in this browser. Try another browser or file.",
+      "Audio conversion couldn't start in this browser.",
     audioTooLarge:
-      "This audio file is over the 20 MB limit. Choose a smaller file.",
+      "Audio file exceeds the 20 MB limit.",
     audioTooLong:
-      "This audio is longer than 10 minutes. Choose a shorter file.",
+      "Audio exceeds the 10-minute limit.",
     audioDurationUnavailable:
-      "We couldn't read how long this audio is. Check that it plays, then try again.",
+      "Couldn't read audio duration. Check that it plays and try again.",
     audioOutputTooLarge:
-      "The converted audio would be too large to save. Try a shorter file or choose MP3.",
+      "Converted audio is too large to save. Try a shorter file or MP3.",
     audioConversionFailed:
-      "We couldn't convert this audio. Check that it plays, then try another format.",
+      "Couldn't convert this audio. Try another format.",
     dataLimitsNote:
-      "Files can be up to 20 MB. Each spreadsheet sheet can contain up to 1 million cells.",
+      "Max 20 MB and up to 1 million cells per sheet.",
     dataStructureNote:
-      "CSV and TSV use the first row as column names. JSON needs a simple list of objects. For spreadsheets, choose one sheet. Results keep the visible values and leading zeros, but not formulas or styling. HTML files use the first table.",
-    dataWorksheetNamesLoading: "Reading sheet names…",
+      "Uses the first row as headers (CSV/TSV), a flat object array (JSON), or one selected sheet. Keeps visible values, not formulas or styling.",
+    dataWorksheetNamesLoading: "Loading sheets…",
     dataSelectWorksheet: "Choose a sheet",
     dataWorkerUnsupported:
-      "Table conversion couldn't start in this browser. Try another browser or file.",
-    dataTooLarge: "This file is over the 20 MB limit. Choose a smaller file.",
+      "Table conversion couldn't start in this browser.",
+    dataTooLarge: "File exceeds the 20 MB limit.",
     dataOutputTooLarge:
-      "The converted file would be too large to save. Try a smaller file.",
+      "Converted file is too large to save. Try a smaller file.",
     dataInvalidInput:
-      "We couldn't open this file as a table. Check that it contains CSV, TSV, JSON, Excel, OpenDocument, or HTML table data.",
+      "Couldn't read this file as a table.",
     dataInvalidHeaders:
-      "The first row needs a different name for each column. Column names can't be blank.",
+      "First-row column names must be unique and non-empty.",
     dataJsonStructureUnsupported:
-      "JSON needs a simple list of objects. Nested data isn't supported yet.",
-    dataSheetSelectionRequired: "Choose a sheet before converting this file.",
+      "JSON must be a flat list of objects. Nested data isn't supported.",
+    dataSheetSelectionRequired: "Choose a sheet before converting.",
     dataSheetUnavailable:
-      "We couldn't find that sheet. Choose another one and try again.",
+      "Selected sheet wasn't found. Choose another and try again.",
     dataSheetTooLarge:
-      "This sheet has too much data to convert. Try a smaller sheet.",
+      "This sheet has too much data to convert.",
     dataConversionFailed:
-      "We couldn't convert this table. Check that it opens, then try again.",
+      "Couldn't convert this table. Check the file and try again.",
     file: "file",
     files: "files",
     errorPrefix: "Conversion failed",
-    directoryTitle: "Every file converter you need, right in your browser",
+    directoryTitle: "Convert files in your browser",
     directorySubtitle:
-      "Convert images, PDFs, documents, spreadsheets, audio, and video locally. Your files never leave your device.",
+      "Convert images, PDFs, documents, tables, audio, and video locally on your device.",
     filterAll: "All",
     coreConvertersHeading: "Converters by category",
     popularShortcutsHeading: "Popular shortcuts",
     backToAllTools: "All tools",
     selectFiles: "Select files",
-    orDropAnywhere: "or drop files anywhere on this page",
-    localBadge: "Processed locally on your device",
+    orDropAnywhere: "or drop files here",
+    localBadge: "Processed on your device",
     optionsHeading: "Conversion options",
     addMoreFiles: "Add more files",
     conversionDoneTitle: "Your files are ready",
-    conversionDoneSummary: "Conversion finished locally on your device.",
+    conversionDoneSummary: "Ready to download.",
     convertMore: "Convert more files",
     someFilesFailed: "Some files couldn't be converted.",
     backToWorkspace: "Back to files",
@@ -243,22 +243,22 @@ export const messages = {
     transparencyNote:
       "Hasil JPEG, BMP, dan GIF memakai latar putih untuk area transparan.",
     docxNote:
-      "Konversi dokumen mempertahankan teks dan judul dasar. Tata letak dan gambar bisa berubah. Kami menghapus kode yang dapat berjalan saat file HTML dibuka.",
+      "Mempertahankan teks dan judul dasar; tata letak kompleks bisa berubah. Skrip pada file HTML dihapus.",
     documentWorkerUnsupported:
-      "Konversi dokumen tidak bisa dimulai di browser ini. Coba browser atau file lain.",
+      "Konversi dokumen tidak bisa dimulai di browser ini.",
     documentTooLarge: "Ukuran file dokumen maksimal 20 MB.",
     documentOutputTooLarge:
-      "Dokumen ini terlalu besar untuk dikonversi di perangkat ini. Coba file yang lebih kecil.",
+      "Dokumen ini terlalu besar untuk dikonversi di perangkat ini.",
     documentInputUnsupported:
-      "File ini bukan dokumen DOCX, HTML, TXT, atau Markdown yang didukung.",
+      "Format tidak didukung. Gunakan DOCX, HTML, TXT, atau Markdown.",
     documentConversionFailed:
-      "Dokumen ini tidak bisa dikonversi. Pastikan file bisa dibuka, lalu coba lagi.",
+      "Dokumen ini tidak bisa dikonversi. Pastikan file bisa dibuka lalu coba lagi.",
     pdfTextNote:
-      "Fitur ini bekerja jika teks di PDF bisa dipilih. Halaman hasil pindai memerlukan pengenalan teks yang belum tersedia.",
+      "Hanya untuk PDF dengan teks yang bisa dipilih. Halaman hasil pindai (OCR) belum didukung.",
     pdfNoSelectableText:
-      "PDF ini tidak memiliki teks yang bisa dipilih. PDF hasil pindai tidak bisa diubah menjadi teks.",
+      "Tidak ada teks yang bisa dipilih. PDF hasil pindai belum didukung.",
     pdfPageImageUnavailable:
-      "Halaman PDF ini tidak bisa dibuat menjadi gambar. Coba format lain.",
+      "Halaman PDF ini tidak bisa dirender. Coba format lain.",
     addFiles: "Tambah file",
     clear: "Hapus semua",
     convert: "Konversi",
@@ -274,8 +274,8 @@ export const messages = {
     convertedFiles: "File hasil konversi",
     remove: "Hapus",
     ready: "Siap",
-    preparingEngine: "Menyiapkan mesin konversi…",
-    converting: "Mengonversi file…",
+    preparingEngine: "Menyiapkan…",
+    converting: "Mengonversi…",
     complete: "Selesai",
     failed: "Gagal",
     noFiles: "Belum ada file.",
@@ -284,19 +284,19 @@ export const messages = {
     imageOutput:
       "JPEG, PNG, WebP, AVIF, HEIC, BMP, TIFF, GIF, ICO, JPEG XL, SVG, atau PDF",
     imageInputUnsupported:
-      "Gambar ini tidak bisa dibuka. File mungkin rusak atau formatnya belum didukung.",
+      "Gambar ini tidak bisa dibuka. File mungkin rusak atau belum didukung.",
     imageOutputUnsupported:
-      "Gambar ini tidak bisa disimpan dalam format tersebut. Coba format lain.",
+      "Tidak bisa menyimpan dalam format ini. Coba format lain.",
     imageWorkerUnsupported:
-      "Konversi gambar tidak bisa dimulai di browser ini. Coba browser atau file lain.",
+      "Konversi gambar tidak bisa dimulai di browser ini.",
     imageTooLarge:
-      "Gambar ini terlalu besar untuk dikonversi di perangkat ini. Coba gambar yang lebih kecil.",
-    invalidSvg: "File SVG ini tidak valid atau tidak dapat dibaca.",
-    svgUnsupported: "SVG ini tidak bisa dibuka. Coba format gambar lain.",
+      "Gambar ini terlalu besar untuk dikonversi di perangkat ini.",
+    invalidSvg: "File SVG tidak valid atau tidak dapat dibaca.",
+    svgUnsupported: "SVG ini tidak bisa dibuka. Coba format lain.",
     svgDimensionsMissing:
-      "Ukuran gambar tidak tercantum di file SVG ini, jadi kami tidak bisa mengonversinya.",
+      "Ukuran gambar SVG tidak terbaca sehingga tidak bisa dikonversi.",
     imageConversionFailed:
-      "Gambar ini tidak bisa dikonversi. Pastikan file bisa dibuka, lalu coba format lain.",
+      "Gambar ini tidak bisa dikonversi. Coba format lain.",
     svgWidth: "Lebar gambar",
     svgWidthHint: "piksel. Tinggi akan disesuaikan dengan gambar.",
     svgOutputNote:
@@ -306,86 +306,86 @@ export const messages = {
     pdfOutput: "Setiap halaman PDF menjadi file gambar tersendiri.",
     docxOutput: "DOCX, HTML, teks biasa, atau Markdown",
     videoLimitsNote:
-      "Ukuran video maksimal 20 MB dan durasinya 60 detik. Video yang sangat besar akan diperkecil otomatis. Sebelum konversi audio atau video pertama, browser mengunduh alat tambahan. Proses ini bisa lebih lama jika koneksi lambat. Video tetap di perangkat Anda.",
+      "Maks. 20 MB dan 60 detik. Video besar diperkecil otomatis. Konversi media pertama mengunduh mesin lokal (~31 MB).",
     videoInputUnsupported:
-      "Video ini tidak bisa dibuka. File mungkin rusak atau formatnya belum didukung.",
+      "Video ini tidak bisa dibuka. File mungkin rusak atau belum didukung.",
     videoOutputUnsupported:
-      "Video ini tidak bisa disimpan dalam format tersebut. Coba format lain.",
+      "Tidak bisa menyimpan dalam format video ini. Coba format lain.",
     videoWorkerUnsupported:
-      "Konversi video tidak bisa dimulai di browser ini. Coba browser atau file lain.",
+      "Konversi video tidak bisa dimulai di browser ini.",
     videoTooLarge:
-      "Video ini melebihi batas 20 MB. Pilih file yang lebih kecil.",
+      "Ukuran video melebihi batas 20 MB.",
     videoTooLong:
-      "Video ini lebih dari 60 detik. Pilih klip yang lebih pendek.",
+      "Durasi video melebihi batas 60 detik.",
     videoOutputTooLarge:
-      "Ukuran video hasil konversi terlalu besar. Coba klip yang lebih pendek.",
+      "Ukuran video hasil terlalu besar. Coba klip yang lebih pendek.",
     videoDurationUnavailable:
-      "Lama video tidak bisa dibaca. Pastikan videonya bisa diputar, lalu coba lagi.",
+      "Durasi video tidak bisa dibaca. Pastikan file bisa diputar lalu coba lagi.",
     videoResolutionTooLarge:
-      "Video ini terlalu besar untuk dikonversi di perangkat ini. Coba klip yang lebih pendek atau video yang lebih kecil.",
+      "Resolusi video terlalu besar untuk perangkat ini. Coba klip yang lebih pendek atau kecil.",
     videoConversionFailed:
-      "Video ini tidak bisa dikonversi. Pastikan videonya bisa diputar, lalu coba format lain.",
+      "Video ini tidak bisa dikonversi. Coba format lain.",
     audioLimitsNote:
-      "Ukuran audio maksimal 20 MB dan durasinya 10 menit. Sebelum konversi audio atau video pertama, browser mengunduh alat tambahan. Proses ini bisa lebih lama jika koneksi lambat. Audio tetap di perangkat Anda.",
+      "Maks. 20 MB dan 10 menit. Konversi media pertama mengunduh mesin lokal (~31 MB).",
     audioWavNote:
-      "File WAV bisa jauh lebih besar dari file asal. Pilih MP3 untuk hasil yang lebih kecil.",
+      "File WAV lebih besar dari file asal. Pilih MP3 untuk ukuran lebih kecil.",
     audioInputUnsupported:
-      "Audio ini tidak bisa dibuka. File mungkin rusak atau formatnya belum didukung.",
+      "Audio ini tidak bisa dibuka. File mungkin rusak atau belum didukung.",
     audioOutputUnsupported:
-      "Audio ini tidak bisa disimpan dalam format tersebut. Coba format lain.",
+      "Tidak bisa menyimpan dalam format audio ini. Coba format lain.",
     audioWorkerUnsupported:
-      "Konversi audio tidak bisa dimulai di browser ini. Coba browser atau file lain.",
+      "Konversi audio tidak bisa dimulai di browser ini.",
     audioTooLarge:
-      "Audio ini melebihi batas 20 MB. Pilih file yang lebih kecil.",
+      "Ukuran audio melebihi batas 20 MB.",
     audioTooLong:
-      "Audio ini lebih dari 10 menit. Pilih file yang lebih pendek.",
+      "Durasi audio melebihi batas 10 menit.",
     audioDurationUnavailable:
-      "Lama audio tidak bisa dibaca. Pastikan file bisa diputar, lalu coba lagi.",
+      "Durasi audio tidak bisa dibaca. Pastikan file bisa diputar lalu coba lagi.",
     audioOutputTooLarge:
-      "Ukuran audio hasil konversi terlalu besar. Coba file yang lebih pendek atau pilih MP3.",
+      "Ukuran audio hasil terlalu besar. Coba file lebih pendek atau pilih MP3.",
     audioConversionFailed:
-      "Audio ini tidak bisa dikonversi. Pastikan file bisa diputar, lalu coba format lain.",
+      "Audio ini tidak bisa dikonversi. Coba format lain.",
     dataLimitsNote:
-      "Ukuran file maksimal 20 MB. Satu sheet spreadsheet dapat berisi hingga 1 juta sel.",
+      "Maks. 20 MB dan hingga 1 juta sel per sheet.",
     dataStructureNote:
-      "Baris pertama CSV dan TSV menjadi nama kolom. JSON harus berupa daftar objek sederhana. Untuk spreadsheet, pilih satu sheet. Hasil mempertahankan nilai yang terlihat dan nol di depan, tetapi tidak menyimpan rumus atau gaya asli. File HTML memakai tabel pertama.",
-    dataWorksheetNamesLoading: "Membaca nama sheet…",
+      "Memakai baris pertama sebagai header (CSV/TSV), array objek datar (JSON), atau satu sheet pilihan. Menyimpan nilai tampil tanpa rumus atau gaya.",
+    dataWorksheetNamesLoading: "Memuat sheet…",
     dataSelectWorksheet: "Pilih sheet",
     dataWorkerUnsupported:
-      "Konversi tabel tidak bisa dimulai di browser ini. Coba browser atau file lain.",
-    dataTooLarge: "File ini melebihi batas 20 MB. Pilih file yang lebih kecil.",
+      "Konversi tabel tidak bisa dimulai di browser ini.",
+    dataTooLarge: "Ukuran file melebihi batas 20 MB.",
     dataOutputTooLarge:
-      "Ukuran hasil terlalu besar untuk disimpan. Coba file yang lebih kecil.",
+      "Ukuran hasil terlalu besar untuk disimpan. Coba file lebih kecil.",
     dataInvalidInput:
-      "File ini tidak bisa dibuka sebagai tabel. Pastikan isinya berupa CSV, TSV, JSON, Excel, OpenDocument, atau tabel HTML.",
+      "File ini tidak bisa dibaca sebagai tabel.",
     dataInvalidHeaders:
-      "Setiap kolom perlu memiliki nama yang berbeda. Nama kolom tidak boleh kosong.",
+      "Nama kolom pada baris pertama harus unik dan tidak boleh kosong.",
     dataJsonStructureUnsupported:
-      "JSON harus berupa daftar objek sederhana. Data bertingkat belum didukung.",
-    dataSheetSelectionRequired: "Pilih sheet sebelum mengonversi file ini.",
+      "JSON harus berupa daftar objek datar. Data bertingkat belum didukung.",
+    dataSheetSelectionRequired: "Pilih sheet sebelum mengonversi.",
     dataSheetUnavailable:
-      "Sheet yang dipilih tidak ditemukan. Pilih sheet lain lalu coba lagi.",
+      "Sheet yang dipilih tidak ditemukan. Pilih sheet lain.",
     dataSheetTooLarge:
-      "Sheet ini berisi terlalu banyak data untuk dikonversi. Coba sheet yang lebih kecil.",
+      "Sheet ini berisi terlalu banyak data untuk dikonversi.",
     dataConversionFailed:
       "Tabel ini tidak bisa dikonversi. Periksa file lalu coba lagi.",
     file: "file",
     files: "file",
     errorPrefix: "Konversi gagal",
-    directoryTitle: "Semua konverter file yang Anda butuhkan, langsung di browser",
+    directoryTitle: "Konversi file langsung di browser",
     directorySubtitle:
-      "Konversi gambar, PDF, dokumen, tabel, audio, dan video secara lokal. File tidak pernah meninggalkan perangkat Anda.",
+      "Konversi gambar, PDF, dokumen, tabel, audio, dan video secara lokal di perangkat Anda.",
     filterAll: "Semua",
     coreConvertersHeading: "Konverter per kategori",
     popularShortcutsHeading: "Pintasan populer",
     backToAllTools: "Semua alat",
     selectFiles: "Pilih file",
-    orDropAnywhere: "atau tarik dan lepas file di mana saja pada halaman ini",
-    localBadge: "Diproses lokal di perangkat Anda",
+    orDropAnywhere: "atau seret file ke halaman ini",
+    localBadge: "Diproses di perangkat Anda",
     optionsHeading: "Pengaturan konversi",
     addMoreFiles: "Tambah file",
     conversionDoneTitle: "File Anda sudah siap",
-    conversionDoneSummary: "Konversi selesai secara lokal di perangkat Anda.",
+    conversionDoneSummary: "Siap diunduh.",
     convertMore: "Konversi file lain",
     someFilesFailed: "Beberapa file tidak berhasil dikonversi.",
     backToWorkspace: "Kembali ke daftar file",

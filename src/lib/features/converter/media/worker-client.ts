@@ -5,6 +5,7 @@ import type { ConversionStage } from "../shared/types";
 import type { VideoFormat, VideoConversionErrorCode } from "../video/types";
 
 type MediaKind = "audio" | "video";
+type MediaOperation = "convert" | "extract-audio" | "video-to-gif";
 type MediaFormat = AudioFormat | VideoFormat;
 type WorkerResponse =
   | { type: "progress"; progress: number; stage?: ConversionStage }
@@ -16,6 +17,8 @@ export function convertMediaInWorker(
   file: File,
   target: MediaFormat,
   onProgress: (progress: number, stage?: ConversionStage) => void,
+  operation: MediaOperation = "convert",
+  options?: { start: number; duration: number; width: number; fps: number },
 ): Promise<Blob> {
   const worker = createMediaWorker(kind);
   return new Promise((resolve, reject) => {
@@ -37,7 +40,14 @@ export function convertMediaInWorker(
       reject(toConversionError(kind, "conversion-failed"));
     };
     try {
-      worker.postMessage({ type: "convert", kind, file, target });
+      worker.postMessage({
+        type: "convert",
+        kind,
+        file,
+        target,
+        operation,
+        options,
+      });
     } catch {
       finish();
       reject(toConversionError(kind, "conversion-failed"));

@@ -131,12 +131,7 @@ async function writeDocumentContents(
     };
   }
 
-  const { body } = await htmlParts(contents.html);
-  const { default: TurndownService } = await import("turndown");
-  const markdown = new TurndownService({
-    headingStyle: "atx",
-    codeBlockStyle: "fenced",
-  }).turndown(body);
+  const markdown = await htmlToMarkdown(contents.html);
   return {
     blob: new Blob([markdown], { type: "text/markdown;charset=utf-8" }),
     ...(contents.note ? { note: contents.note } : {}),
@@ -145,7 +140,10 @@ async function writeDocumentContents(
 
 async function htmlToPlainText(html: string): Promise<string> {
   const { DOMParser } = await import("linkedom/worker");
-  const document = new DOMParser().parseFromString(html, "text/html");
+  const markup = /<html(?:\s|>)/i.test(html)
+    ? html
+    : `<!doctype html><html><head></head><body>${html}</body></html>`;
+  const document = new DOMParser().parseFromString(markup, "text/html");
   const output: string[] = [];
   const blocks = new Set([
     "ADDRESS",
@@ -197,13 +195,96 @@ async function htmlParts(
   html: string,
 ): Promise<{ body: string; title: string }> {
   const { DOMParser } = await import("linkedom/worker");
-  const document = new DOMParser().parseFromString(html, "text/html");
+  const markup = /<html(?:\s|>)/i.test(html)
+    ? html
+    : `<!doctype html><html><head></head><body>${html}</body></html>`;
+  const document = new DOMParser().parseFromString(markup, "text/html");
   return {
     body: document.body.innerHTML,
     title:
       document.querySelector("title")?.textContent?.trim() ||
       "Converted document",
   };
+}
+
+async function htmlToMarkdown(html: string): Promise<string> {
+  const { DOMParser } = await import("linkedom/worker");
+  const markup = /<html(?:\s|>)/i.test(html)
+    ? html
+    : `<!doctype html><html><head></head><body>${html}</body></html>`;
+  const document = new DOMParser().parseFromString(markup, "text/html");
+  const blocks = Array.from(document.body.childNodes)
+    .map((node) => renderMarkdownNode(node))
+    .map((block) => block.trim())
+    .filter(Boolean);
+  return blocks.join("\n\n");
+}
+
+function renderMarkdownNode(node: Node): string {
+  if (node.nodeType === 3) return (node.textContent ?? "").replace(/\s+/g, " ");
+  if (node.nodeType !== 1) return "";
+
+  const element = node as Element;
+  const tag = element.tagName.toUpperCase();
+  const children = Array.from(element.childNodes)
+    .map((child) => renderMarkdownNode(child))
+    .join("")
+    .trim();
+  if (/^H[1-6]$/.test(tag)) {
+    return `${"#".repeat(Number(tag[1]))} ${children}`;
+  }
+  if (tag === "P" || tag === "DIV") return children;
+  if (tag === "BR") return "  \n";
+  if (tag === "STRONG" || tag === "B") return `**${children}**`;
+  if (tag === "EM" || tag === "I") return `*${children}*`;
+  if (tag === "DEL" || tag === "S") return `~~${children}~~`;
+  if (tag === "CODE") return `\`${children.replace(/`/g, "\\`")}\``;
+  if (tag === "PRE")
+    return `\`\`\`\n${element.textContent?.trim() ?? ""}\n\`\`\``;
+  if (tag === "BLOCKQUOTE") {
+    return children
+      .split("\n")
+      .map((line) => `> ${line}`)
+      .join("\n");
+  }
+  if (tag === "A") {
+    const href = element.getAttribute("href");
+    return href ? `[${children}](${href})` : children;
+  }
+  if (tag === "IMG") {
+    const alt = element.getAttribute("alt")?.trim();
+    return alt ? `![${alt}](${element.getAttribute("src") ?? ""})` : "";
+  }
+  if (tag === "UL" || tag === "OL") {
+    return Array.from(element.children)
+      .filter((child) => child.tagName.toUpperCase() === "LI")
+      .map(
+        (item, index) =>
+          `${tag === "OL" ? `${index + 1}.` : "-"} ${renderMarkdownNode(item).trim()}`,
+      )
+      .join("\n");
+  }
+  if (tag === "LI") {
+    return Array.from(element.childNodes)
+      .filter(
+        (child) =>
+          !(
+            child.nodeType === 1 &&
+            /^(UL|OL)$/i.test((child as Element).tagName)
+          ),
+      )
+      .map((child) => renderMarkdownNode(child))
+      .join("")
+      .trim();
+  }
+  if (tag === "HR") return "---";
+  if (tag === "TH" || tag === "TD") return children.replace(/\|/g, "\\|");
+  if (tag === "TR") {
+    return `| ${Array.from(element.children)
+      .map((cell) => renderMarkdownNode(cell).trim())
+      .join(" | ")} |`;
+  }
+  return children;
 }
 
 function escapeHtml(value: string): string {

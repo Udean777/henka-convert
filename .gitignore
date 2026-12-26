@@ -2,11 +2,14 @@ node_modules
 
 # Output
 .output
-.vercel
 .netlify
 .wrangler
+gateway/worker-configuration.d.ts
 /.svelte-kit
 /build
+
+# Logs
+*.log
 
 # OS
 .DS_Store
@@ -21,3 +24,15 @@ Thumbs.db
 # Vite
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
+
+# Serena local state
+/.serena/
+
+# Python backend local env & test caches
+.venv/
+backend/.venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+*.pyc

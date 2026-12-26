@@ -20,7 +20,10 @@ export async function toHtmlDocument(
 
 export async function sanitizeHtml(source: string): Promise<string> {
   const { DOMParser } = await import("linkedom/worker");
-  const document = new DOMParser().parseFromString(source, "text/html");
+  const document = new DOMParser().parseFromString(
+    toHtmlDocumentMarkup(source),
+    "text/html",
+  );
   const unsafeElements = document.querySelectorAll(
     "script,style,iframe,object,embed,form,input,button,link,meta,base,svg,video,audio,source",
   );
@@ -46,6 +49,12 @@ export async function sanitizeHtml(source: string): Promise<string> {
     }
   }
   return document.body.innerHTML;
+}
+
+function toHtmlDocumentMarkup(source: string): string {
+  return /<html(?:\s|>)/i.test(source)
+    ? source
+    : `<!doctype html><html><head></head><body>${source}</body></html>`;
 }
 
 function isUnsafeUrl(value: string, tag: string, attribute: string): boolean {

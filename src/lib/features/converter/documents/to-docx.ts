@@ -24,7 +24,10 @@ export async function htmlToDocx(html: string): Promise<Blob> {
 
 async function getParagraphs(html: string): Promise<Paragraph[]> {
   const { DOMParser } = await import("linkedom/worker");
-  const document = new DOMParser().parseFromString(html, "text/html");
+  const markup = /<html(?:\s|>)/i.test(html)
+    ? html
+    : `<!doctype html><html><head></head><body>${html}</body></html>`;
+  const document = new DOMParser().parseFromString(markup, "text/html");
   const output: Paragraph[] = [];
   const visit = (element: Element) => {
     const tag = element.tagName.toUpperCase();
